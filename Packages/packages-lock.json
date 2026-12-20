@@ -1,5 +1,11 @@
 {
   "dependencies": {
+    "com.inkle.ink-unity-integration": {
+      "version": "file:com.inkle.ink-unity-integration",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
     "com.unity.2d.animation": {
       "version": "17.0.4",
       "depth": 0,
