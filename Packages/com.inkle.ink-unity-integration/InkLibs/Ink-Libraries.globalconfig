@@ -1,0 +1,3 @@
+is_global = true
+build_property.UnityEnableAutoStaticsCleanupAnalysis = false
+dotnet_diagnostic.UAC0020.severity = none

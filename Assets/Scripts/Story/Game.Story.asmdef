@@ -1,0 +1,9 @@
+{
+    "name": "Game.Story",
+    "rootNamespace": "Game.Story",
+    "references": [
+        "Game.Core",
+        "Ink-Libraries"
+    ],
+    "noEngineReferences": true
+}
