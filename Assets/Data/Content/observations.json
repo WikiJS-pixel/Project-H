@@ -1,0 +1,20 @@
+[
+  { "id": "whitewash.windows", "day": "whitewash", "about": ["nicholas", "alexandra"] },
+  { "id": "whitewash.maria_asks", "day": "whitewash", "about": ["maria"] },
+  { "id": "whitewash.demidova", "day": "whitewash", "about": ["demidova"] },
+  { "id": "whitewash.wood", "day": "whitewash", "about": ["nicholas"], "charge": "war" },
+  { "id": "whitewash.fresh_air", "day": "whitewash", "about": ["botkin"] },
+  { "id": "whitewash.senka_sugar", "day": "whitewash", "about": ["senka"] },
+  { "id": "whitewash.portrait", "day": "whitewash", "about": ["pavel_gorin", "nicholas"], "charge": "january" },
+  { "id": "whitewash.three_sons", "day": "whitewash", "about": ["nicholas"], "charge": "war" },
+
+  { "id": "children.suitcases", "day": "children", "about": ["olga", "tatiana"] },
+  { "id": "children.carried", "day": "children", "about": ["tsarevich", "nagorny"] },
+  { "id": "children.kitchen", "day": "children", "about": ["kharitonov", "trupp"] },
+  { "id": "children.card_lesson", "day": "children", "about": ["anastasia"] },
+  { "id": "children.nicholas_war", "day": "children", "about": ["nicholas"], "charge": "war" },
+  { "id": "children.matvei_fired", "day": "children", "about": ["nicholas"], "charge": "january" },
+  { "id": "children.leib_pogrom", "day": "children", "about": ["nicholas"], "charge": "pogroms" },
+  { "id": "children.brother", "day": "children", "about": ["nicholas"], "charge": "war" },
+  { "id": "children.chain", "day": "children", "about": ["nagorny", "senka"] }
+]

@@ -208,13 +208,14 @@ Files go to `Application.persistentDataPath`. They are written in the background
 
 ## 8. The check tool
 
-`Tools/Check` is a .NET console program. Its project file includes the same source files as Unity: `Scripts/Core`, `Scripts/Story`, the plugin's `InkLibs`, and two files from `Scripts/App` that use no Unity types: `ContentLoader.cs` and `TextTable.cs`.
+`Tools/Check` is a .NET console program. Its project file includes the same source files as Unity: `Scripts/Core`, `Scripts/Story`, the plugin's `InkLibs`, and three files from `Scripts/App` that use no Unity types: `ContentLoader.cs`, `SaveJson.cs` and `TextTable.cs`.
 
 | Command | Does | Who uses it |
 | --- | --- | --- |
-| `check` | Runs C1 to C23 from `data-model.md` | Everyone before a commit, GitHub on every push |
-| `play prototype --lang ru` | Plays the game as text in the terminal. Places, doors and people are listed as numbers | Writers, and the paper test |
-| `text` | Adds missing `#id:` tags, updates `story.csv`, drafts `ru_plain`, lists unapproved lines | Writers |
+| `check` | Runs C1 to C23 from `data-model.md`. With `--release`, unfinished text is an error | Everyone before a commit, GitHub on every push |
+| `play prototype --lang ru --save NAME` | Plays the game as text in the terminal, with numbered choices. The save goes to `Saves/NAME.json` | Writers, and the paper test |
+| `text` | Adds missing `#id:` tags, updates `story.csv`, adds empty rows to `file.csv` and `ui.csv`, drafts `ru_plain` | Writers |
+| `text list`, `text approve ID...` | Lists texts that are missing or not approved. Approves lines written in both languages | Writers, the editor |
 
 `play` is the paper test. The first step of the GDD needs no Unity work at all.
 

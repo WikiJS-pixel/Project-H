@@ -696,12 +696,14 @@ The game reads only the tables. The tool copies the drafted language from Ink in
 | `ru` | As shown, old spelling included |
 | `ru_plain` | Modern spelling for the accessibility option. The tool drafts it, because old to new is mostly mechanical. A person checks it. Empty means "same as `ru`" |
 | `en` | As shown |
-| `approved` | The first 8 characters of SHA-256 of `ru\|ru_plain\|en` at the moment of approval |
+| `approved` | The first 8 characters of SHA-256 of `ru\|ru_plain\|en` at the moment of approval. `text approve` writes it |
 
 ```csv
 id,by,note,ru,ru_plain,en,approved
 children_cards.0020,anastasia,"Teasing, not flirting. She is bored.","Вы играете въ карты, господинъ часовой?","Вы играете в карты, господин часовой?","Do you play cards, Mister Sentry?",c531b727
 ```
+
+All three tables have these columns, in this order. The tool writes them in UTF-8 with a byte order mark, so that spreadsheets show the Cyrillic correctly.
 
 **Approval expires by itself.** If anyone changes either language, the code no longer matches and the line needs approval again. A release needs every line approved. Nobody has to remember to mark anything as stale.
 
@@ -742,6 +744,7 @@ public sealed class ActivityPlayer
     public Line Next();                             // null: waiting for a choice, or finished
     public IReadOnlyList<Option> Options();         // empty: finished
     public void Choose(string id);
+    public void Use(Session session);               // serve another session without reading the story again
 }
 ```
 
@@ -816,7 +819,7 @@ A player who quits while walking comes back to the door or spot used last. A han
 - An unknown ID in a save is an error and is never silently dropped.
 - Language, volume and text options are stored separately.
 
-JSON settings, for Newtonsoft: camelCase property names, dictionary keys left as they are, enums by name, and `ObjectCreationHandling.Replace`.
+JSON settings, for Newtonsoft: camelCase property names, dictionary keys left as they are, enums by name, and `ObjectCreationHandling.Replace`. `Scripts/App/SaveJson.cs` holds them. Keep one `SaveJson` and reuse it, because Newtonsoft is slow the first time it sees each type.
 
 ## 12. Checks
 
@@ -838,7 +841,7 @@ One command-line tool runs all of this without Unity, on every push. An error st
 | C12 | Every save made in C11 loads to exactly the same state | Error |
 | C13 | Each of the four questions can be reached | Error in the full campaign, warning in the prototype |
 | C14 | Lines that no playthrough reached | Warning |
-| C15 | Every text exists and is approved in both languages | Error in a release |
+| C15 | Every text exists and is approved in both languages, and `story.csv` matches the Ink files | Error with `check --release`. Otherwise counted, or a warning |
 | C16 | Every character in the tables exists in its font, including ѣ, і, ѳ, ѵ and their capitals | Error |
 | C17 | No ID has disappeared since the last release | Error |
 

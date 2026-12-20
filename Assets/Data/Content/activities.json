@@ -1,0 +1,19 @@
+[
+  { "id": "whitewash.file", "place": "guardroom", "spot": "table", "knot": "whitewash_file", "with": ["lidin"] },
+  { "id": "whitewash.rooms", "place": "upper_floor", "spot": "corridor", "knot": "whitewash_rooms", "with": ["maria", "demidova"], "main": true },
+  { "id": "whitewash.woodpile", "place": "yard", "spot": "woodpile", "knot": "whitewash_woodpile", "with": ["nicholas", "botkin"], "main": true },
+  { "id": "whitewash.senka", "place": "guardroom", "spot": "bunk", "knot": "whitewash_senka", "with": ["senka"] },
+  { "id": "whitewash.senka_again", "place": "guardroom", "spot": "bunk", "knot": "whitewash_senka_again", "with": ["senka"], "repeats": true, "needs": { "flags": ["met_senka"] } },
+  { "id": "whitewash.mother", "place": "home", "spot": "stove", "knot": "whitewash_mother", "with": ["darya"], "main": true },
+  { "id": "whitewash.agafya", "place": "agafya_room", "spot": "photographs", "knot": "whitewash_agafya", "with": ["agafya"], "main": true },
+
+  { "id": "children.arrival", "place": "upper_floor", "spot": "stairs", "knot": "children_arrival", "with": ["olga", "tatiana", "tsarevich", "nagorny"] },
+  { "id": "children.cards", "place": "upper_floor", "spot": "dining_table", "knot": "children_cards", "with": ["anastasia"], "main": true },
+  { "id": "children.nicholas", "place": "yard", "spot": "bench", "knot": "children_nicholas", "with": ["nicholas"], "main": true },
+  { "id": "children.leib", "place": "leib_shop", "spot": "counter", "knot": "children_leib", "with": ["leib"], "main": true },
+  { "id": "children.mother", "place": "home", "spot": "stove", "knot": "children_mother", "with": ["darya"], "main": true },
+  { "id": "children.matvei", "place": "guardroom", "spot": "near_table", "knot": "children_matvei", "with": ["matvei"], "main": true },
+  { "id": "children.senka", "place": "guardroom", "spot": "far_table", "knot": "children_senka", "with": ["senka"], "main": true },
+
+  { "id": "interrogation.table", "place": "interrogation", "spot": "chair", "knot": "interrogation_table", "with": ["investigator"] }
+]

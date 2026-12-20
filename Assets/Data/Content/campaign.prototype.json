@@ -1,0 +1,39 @@
+{
+  "id": "prototype",
+  "days": [
+    { "id": "whitewash",
+      "phases": [
+        { "kind": "Scenes", "activities": ["whitewash.file"] },
+        { "kind": "Explore", "place": "guardroom", "spot": "table",
+          "places": ["guardroom", "upper_floor", "yard"],
+          "activities": ["whitewash.rooms", "whitewash.woodpile", "whitewash.senka", "whitewash.senka_again"],
+          "cast": [
+            { "person": "senka", "place": "guardroom", "spot": "bunk" },
+            { "person": "maria", "place": "upper_floor", "spot": "corridor" },
+            { "person": "demidova", "place": "upper_floor", "spot": "linen" },
+            { "person": "nicholas", "place": "yard", "spot": "woodpile", "pose": "sawing" } ] },
+        { "kind": "Explore", "place": "street", "spot": "house_gate",
+          "places": ["street", "home", "agafya_room"],
+          "activities": ["whitewash.mother", "whitewash.agafya"] },
+        { "kind": "CaseFile" } ] },
+    { "id": "children", "lidinCopies": true,
+      "phases": [
+        { "kind": "Scenes", "activities": ["children.arrival"] },
+        { "kind": "Explore", "place": "upper_floor", "spot": "stairs",
+          "places": ["guardroom", "upper_floor", "yard"],
+          "activities": ["children.cards", "children.nicholas"],
+          "cast": [
+            { "person": "anastasia", "place": "upper_floor", "spot": "dining_table" },
+            { "person": "trupp", "place": "upper_floor", "spot": "corridor" },
+            { "person": "nicholas", "place": "yard", "spot": "bench" } ] },
+        { "kind": "Explore", "place": "street", "spot": "house_gate",
+          "places": ["street", "home", "leib_shop"],
+          "activities": ["children.leib", "children.mother"] },
+        { "kind": "Explore", "place": "guardroom", "spot": "back_door",
+          "places": ["guardroom"],
+          "activities": ["children.matvei", "children.senka"] },
+        { "kind": "CaseFile" } ] },
+    { "id": "interrogation",
+      "phases": [ { "kind": "Scenes", "activities": ["interrogation.table"] } ] }
+  ]
+}

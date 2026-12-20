@@ -1,0 +1,9 @@
+[
+  { "id": "teacher", "options": ["priest", "factory", "mother"] },
+  { "id": "first_log", "options": ["quiet", "detail"] },
+  { "id": "name", "options": ["anger", "grief", "unspoken"], "major": true },
+  { "id": "letters", "options": ["warn", "report", "silent"], "major": true },
+  { "id": "file", "options": ["delivered", "hidden", "burned", "named"], "major": true },
+  { "id": "last_log", "options": ["heard", "truck", "quiet"], "major": true },
+  { "id": "testimony", "options": ["truth", "monsters", "justified", "nothing"], "major": true }
+]

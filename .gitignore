@@ -141,3 +141,5 @@ crashlytics-build.properties
 !/Tools/Check/Check.csproj
 /Tools/**/bin/
 /Tools/**/obj/
+
+/Saves/

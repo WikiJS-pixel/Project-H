@@ -1,0 +1,23 @@
+[
+  { "id": "nicholas", "group": "Nicholas", "voice": "OldSpelling", "historical": true },
+  { "id": "alexandra", "group": "Alexandra", "voice": "OldSpelling", "historical": true },
+  { "id": "olga", "group": "Child", "voice": "OldSpelling", "historical": true },
+  { "id": "tatiana", "group": "Child", "voice": "OldSpelling", "historical": true },
+  { "id": "maria", "group": "Child", "voice": "OldSpelling", "historical": true },
+  { "id": "anastasia", "group": "Child", "voice": "OldSpelling", "historical": true },
+  { "id": "tsarevich", "group": "Child", "voice": "OldSpelling", "historical": true },
+  { "id": "botkin", "group": "Servant", "voice": "OldSpelling", "historical": true },
+  { "id": "demidova", "group": "Servant", "voice": "OldSpelling", "historical": true },
+  { "id": "kharitonov", "group": "Servant", "voice": "OldSpelling", "historical": true },
+  { "id": "trupp", "group": "Servant", "voice": "OldSpelling", "historical": true },
+  { "id": "nagorny", "group": "Other", "voice": "OldSpelling", "historical": true },
+  { "id": "alexei_gorin", "group": "Other", "voice": "Handwriting", "historical": false },
+  { "id": "pavel_gorin", "group": "Other", "voice": "Plain", "historical": false },
+  { "id": "darya", "group": "Other", "voice": "Plain", "historical": false },
+  { "id": "senka", "group": "Other", "voice": "NewSpelling", "historical": false },
+  { "id": "matvei", "group": "Other", "voice": "Plain", "historical": false },
+  { "id": "agafya", "group": "Other", "voice": "Plain", "historical": false },
+  { "id": "leib", "group": "Other", "voice": "Plain", "historical": false },
+  { "id": "lidin", "group": "Other", "voice": "NewSpelling", "historical": false },
+  { "id": "investigator", "group": "Other", "voice": "OldSpelling", "historical": false }
+]

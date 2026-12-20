@@ -139,7 +139,7 @@ Test every cell of the first table in D7, all four questions, the three strength
 
 1. Write `ContentLoader` with no Unity types in it: it takes the text of each file and returns a `GameContent`. Both Unity and the check tool use it. Add the file and the NuGet package `Newtonsoft.Json` to `Check.csproj`.
 2. Create the content files with two or three rows each, copied from D4.
-3. Write checks C1, C18, C19 and C21.
+3. Write checks C1, C9, C10, C18 and C19. They need only the content files.
 
 **Done when** a misspelled person or a missing door back stops `check` with a message that names the file and the ID.
 
@@ -150,17 +150,17 @@ Test every cell of the first table in D7, all four questions, the three strength
 1. Write `ActivityPlayer` with `Begin`, `Next`, `Options` and `Choose`.
 2. Bind the eight queries and four commands exactly as in D8. Queries are safe to read ahead. Commands are not.
 3. Add replay to `Begin`. Test that a save made after any choice reloads to the same state, and that a save with a removed choice stops without crashing.
-4. Write checks C2 to C6 and C22.
+4. Write checks C2 to C6, C21 and C22.
 
 **Done when** the card scene plays from a test, and its trust and observation reach the state.
 
 ### Step 8. The check tool in full
 
-**From:** A7, A8, D9, D12. **Make:** `check`, `play` and `text` in `Tools/Check`, and `Scripts/App/TextTable.cs`, which reads the CSV files and uses no Unity types
+**From:** A7, A8, D9, D11, D12. **Make:** `check`, `play` and `text` in `Tools/Check`, and two files in `Scripts/App` that use no Unity types: `TextTable.cs`, which reads the CSV files, and `SaveJson.cs`, which reads and writes saves
 
-1. **Random players.** Two kinds: a *hurried* one who walks straight to a main activity, and a *curious* one who wanders first. Run 2,000 of each. This gives C7, C8, C11 to C14 and C23.
-2. **`play`.** Shows the place, the people in it, the doors and what can be done, as numbered lines. Then the dialogue, then the File.
-3. **`text`.** Adds missing `#id:` tags, fills `story.csv` from Ink, drafts `ru_plain`, lists lines that are not approved (C15).
+1. **Random players.** 2,000 per campaign. Half are *hurried* and walk straight to a main activity, half are *curious* and wander first. Each fills the File in one of three ways: at random, about the people nobody has written about yet, or for the charges. Every save made on the way is loaded again. This gives C7, C8, C11 to C14 and C23.
+2. **`play`.** Shows the place, the people in it, the doors and what can be done, as numbered lines. Then the dialogue, then the File. `--save NAME` keeps a save in `Saves/NAME.json`, and running it again continues from there.
+3. **`text`.** Adds missing `#id:` tags, fills `story.csv` from Ink, adds empty rows to `file.csv` and `ui.csv`, drafts `ru_plain`. `text list` lists what is missing or not approved (C15), and `text approve` approves lines.
 4. C20 needs `spots.json`, which does not exist yet. Switch it on in step 14.
 
 **Done when** you can play a tiny campaign from start to end in the terminal, and GitHub shows a green mark.
@@ -199,7 +199,7 @@ Then:
 
 ### Step 10. Run the paper test
 
-Five testers per language, with `play`. Say only that it is an unfinished game with text. Watch, and ask nothing until the end. Save every tester's save file, because it contains their whole File.
+Five testers per language, each with `play prototype --lang ru --save NAME` or `--lang en`. Say only that it is an unfinished game with text. Watch, and ask nothing until the end. Keep every tester's file from `Saves`, because it contains their whole File.
 
 | What you see | What to do |
 | --- | --- |
@@ -532,7 +532,7 @@ Title, three slots, options, credits. An opening note says what is invented, tha
 | D9 Text | 8, 11, 27 |
 | D10 Playing a scene | 7, 15 |
 | D11 Saves | 7, 17 |
-| D12 Checks | C1, C18, C19, C21: 6. C2–C6, C22: 7. C7–C15, C23: 8. C20: 14. C16: 22. C17: 34 |
+| D12 Checks | C1, C9, C10, C18, C19: 6. C2–C6, C21, C22: 7. C7, C8, C11–C15, C23: 8. C20: 14. C16: 22. C17: 34 |
 | A4–A5 Folders, assemblies | 1, 2 |
 | A6 Main loop, world, saving | 11–14, 17 |
 | A7 Text | 11, 22 |

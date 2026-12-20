@@ -11,7 +11,14 @@
   <ItemGroup>
     <Compile Include="../../Assets/Scripts/Core/**/*.cs" />
     <Compile Include="../../Assets/Scripts/Story/**/*.cs" />
+    <Compile Include="../../Assets/Scripts/App/ContentLoader.cs" />
+    <Compile Include="../../Assets/Scripts/App/SaveJson.cs" />
+    <Compile Include="../../Assets/Scripts/App/TextTable.cs" />
     <Compile Include="../../Packages/com.inkle.ink-unity-integration/InkLibs/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
 
 </Project>
