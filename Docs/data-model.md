@@ -436,6 +436,12 @@ namespace Game.Core
     /// <summary>What the investigator asks, chosen by who is missing from the File.</summary>
     public enum Question { TheChildren, OneChild, TheServants, Everyone }
 
+    /// <summary>
+    /// The entries the investigator reads aloud. Any of them can be null.
+    /// If Child is null, he turns to an empty line instead.
+    /// </summary>
+    public sealed record Reading(FileEntry Harsh, FileEntry Child, FileEntry Third);
+
     public sealed record RecordPage(string Day, PageSource Source, bool WasTorn, IReadOnlyList<FileEntry> Entries);
 
     /// <summary>Everything that reached 1919, and what it says. Built from the state, never stored.</summary>
@@ -446,6 +452,7 @@ namespace Game.Core
         public IReadOnlyList<RecordPage> Pages { get; }
         public IReadOnlyList<FileEntry> Entries { get; }
         public Question Question { get; }
+        public Reading Reading { get; }
 
         public SurvivingRecord(GameState state, GameContent content)
         {
@@ -463,6 +470,7 @@ namespace Game.Core
             Pages = pages;
             Entries = pages.SelectMany(p => p.Entries).ToList();
             Question = Ask();
+            Reading = Choose();
         }
 
         public bool Names(string person) => Entries.Any(e => About(e).Contains(person));
@@ -473,14 +481,18 @@ namespace Game.Core
 
         public ChargeStrength Strength(string charge) => Charges.Strength(Entries, charge, _content);
 
-        /// <summary>The entries the investigator reads aloud: the harshest, the most tender, the most false. May hold fewer than three.</summary>
-        public IReadOnlyList<FileEntry> Reading()
+        /// <summary>
+        /// Harsh: the first accusation of Nicholas.
+        /// Child: the last entry about a child that does not accuse. Only if there is none, an accusation.
+        /// Third: something that rests on forged evidence, otherwise the last entry left.
+        /// </summary>
+        private Reading Choose()
         {
             var harsh = Entries.FirstOrDefault(e => e.Framing == Framing.Accuse && Group(e, PersonGroup.Nicholas));
-            var tender = Entries.LastOrDefault(e => e != harsh && Group(e, PersonGroup.Child));
-            var forged = Entries.FirstOrDefault(e => e != harsh && e != tender && IsForged(e))
-                ?? Entries.LastOrDefault(e => e != harsh && e != tender);
-            return new[] { harsh, tender, forged }.Where(e => e != null).ToList();
+            var children = Entries.Where(e => e != harsh && Group(e, PersonGroup.Child)).ToList();
+            var child = children.LastOrDefault(e => e.Framing != Framing.Accuse) ?? children.LastOrDefault();
+            var rest = Entries.Where(e => e != harsh && e != child).ToList();
+            return new Reading(harsh, child, rest.FirstOrDefault(IsForged) ?? rest.LastOrDefault());
         }
 
         private Question Ask()
@@ -503,6 +515,10 @@ namespace Game.Core
 
     public static class Charges
     {
+        /// <summary>Every entry that is still in the File, for use while it is being written.</summary>
+        public static IReadOnlyList<FileEntry> InFile(GameState state) =>
+            state.Pages.Where(p => !p.Torn).SelectMany(p => p.Entries).ToList();
+
         /// <summary>An accusation counts 2, a bare fact 1, an explanation 0. A charge stands at 3.</summary>
         public static ChargeStrength Strength(IEnumerable<FileEntry> entries, string charge, GameContent content)
         {
@@ -520,10 +536,10 @@ namespace Game.Core
 ```
 
 - The record is always calculated from the state and never saved.
-- `Reading()` can return fewer than three entries. If there is no tender one, the screen turns to an empty line of the `children` page and waits.
+- Any part of `Reading` can be null. If `Child` is null, the screen turns to an empty line of the `children` page and waits. If the children were only ever accused, he reads one of those accusations.
 - Choosing `named` does not count as writing about the children. Alexei added their names when it was too late, and a writer handles it with `decision("file")`.
 - The indictment on Day 7 is built from the charges that stand: each heading, then `Charges.Quoted` for it, in the order written.
-- While the File is being written, the list of charges uses `Charges.Strength` with the untorn pages: `Empty` is the bare heading, `Weak` is faint ink, `Stands` is dark.
+- While the File is being written, the list of charges uses `Charges.Strength` with `Charges.InFile`, which leaves out torn pages: `Empty` is the bare heading, `Weak` is faint ink, `Stands` is dark.
 
 ## 8. Ink
 

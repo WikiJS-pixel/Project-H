@@ -19,6 +19,8 @@ Follow the steps in order. Each one ends with something you can run. Do not star
 | 7. Full production | 29–31 | The whole game in Unity | Plays from start to end |
 | 8. Release | 32–34 | Both languages, tested | All checks pass at release level |
 
+**Commit at checkpoints,** not after every step: steps 2, 5, 8, 9, 14, 17, 20, 23, then after each finished day.
+
 Two ideas hold the order together:
 
 - **Words before pictures.** A scene is played in the terminal before anyone draws it.
@@ -34,7 +36,7 @@ Two ideas hold the order together:
 
 1. Put the four documents in `Docs/`.
 2. In Unity's Package Manager, add **Input System**, **2D Animation** and **Newtonsoft Json** (`com.unity.nuget.newtonsoft-json`).
-3. Move the Ink plugin into the repository. Close Unity, copy the plugin's folder from `Library/PackageCache` to `Packages/com.inkle.ink-unity-integration`, remove its line from `Packages/manifest.json`, and open Unity again. If the plugin is inside `Assets` instead, move that folder there.
+3. Move the Ink plugin into the repository. In the Package Manager, select **Ink** and choose **Manage > Customize**. The folder must be named exactly `Packages/com.inkle.ink-unity-integration`.
 4. Create `Assets/Scripts/Core` and `Assets/Scripts/Story`. Move your existing dialogue code to `Assets/Scripts/Screens/Dialogue`, from inside Unity.
 5. Install the .NET 10 SDK.
 
@@ -55,7 +57,7 @@ Two ideas hold the order together:
 }
 ```
 
-3. Create `Game.asmdef` in `Scripts/`. It may use `Game.Core`, `Game.Story`, `Ink`, `Ink-Libraries`, Input System, 2D Animation and Newtonsoft.
+3. Create `Game.asmdef` in `Scripts/`. It may use `Game.Core`, `Game.Story`, `Ink`, `Ink-Libraries` and Input System. Add 2D Animation in step 21. Newtonsoft needs no entry.
 4. Create `Tools/Check/Check.csproj`. It compiles the same files as Unity:
 
 ```xml
@@ -70,7 +72,6 @@ Two ideas hold the order together:
     <Compile Include="../../Assets/Scripts/Core/**/*.cs" />
     <Compile Include="../../Assets/Scripts/Story/**/*.cs" />
     <Compile Include="../../Packages/com.inkle.ink-unity-integration/InkLibs/**/*.cs" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.*" />
   </ItemGroup>
 </Project>
 ```
@@ -90,7 +91,7 @@ jobs:
       - run: dotnet run --project Tools/Check -- check
 ```
 
-6. Add `Tools/**/bin` and `Tools/**/obj` to `.gitignore`.
+6. In `.gitignore`, ignore `/Tools/**/bin/` and `/Tools/**/obj/`, and add `!/Tools/Check/Check.csproj`, because the usual Unity template ignores every `.csproj`.
 
 **Done when** Unity compiles, and `dotnet run --project Tools/Check` starts and prints one line.
 
@@ -128,7 +129,7 @@ Write the rules in this order, with a test for each before moving on:
 
 **From:** D6 (journal), D7. **Make:** `Record.cs`, `Journal.cs`, tests
 
-Test every cell of the first table in D7, all four questions, the three strengths of a charge, and `Reading()` with zero, one, two and three entries.
+Test every cell of the first table in D7, all four questions, the three strengths of a charge, and `Reading` with each of its parts missing.
 
 **Done when** those tests pass. This is the code the ending rests on, so do not leave gaps.
 
@@ -136,7 +137,7 @@ Test every cell of the first table in D7, all four questions, the three strength
 
 **From:** D4, D11 (JSON settings). **Make:** `Scripts/App/ContentLoader.cs`, the files in `Data/Content`
 
-1. Write `ContentLoader` with no Unity types in it: it takes the text of each file and returns a `GameContent`. Both Unity and the check tool use it. Add the file to `Check.csproj`.
+1. Write `ContentLoader` with no Unity types in it: it takes the text of each file and returns a `GameContent`. Both Unity and the check tool use it. Add the file and the NuGet package `Newtonsoft.Json` to `Check.csproj`.
 2. Create the content files with two or three rows each, copied from D4.
 3. Write checks C1, C18, C19 and C21.
 
@@ -325,7 +326,7 @@ Give this step the most care in the whole plan.
 
 1. Journal tabs: people met, words, map. The map shows open places, and clicking one walks there by sending the `Enter` commands on the way.
 2. Record: the surviving pages on a table, using `PageElement`. Originals, Lidin's copies with his remarks, and torn stubs.
-3. `#show:reading` turns to the entries from `Reading()`. Where there is no tender one, it turns to an empty line and stays there.
+3. `#show:reading` turns to the entries from `Reading`. Where `Child` is null, it turns to an empty line and stays there.
 4. `#show:pages` lets the player turn back freely, for as long as they like.
 5. `#show:log` shows the log lines, which are the decisions `first_log` and `last_log`.
 
