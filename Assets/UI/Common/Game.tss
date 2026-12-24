@@ -4,4 +4,5 @@
 @import url("../Prompt/Prompt.uss");
 @import url("../Dialogue/Dialogue.uss");
 @import url("../DayCard/DayCard.uss");
-@import url("../Evening/Evening.uss");
+@import url("../Journal/Journal.uss");
+@import url("../Menu/Menu.uss");

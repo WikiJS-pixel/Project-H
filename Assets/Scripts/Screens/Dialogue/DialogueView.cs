@@ -17,30 +17,21 @@ namespace Game.Screens
     {
         private const float Margin = 24;
 
-        private sealed class Row
-        {
-            public VisualElement Root, Bar;
-            public Label Words;
-        }
-
         private readonly GameText _text;
-        private readonly VisualTreeAsset _rowLayout;
-        private readonly VisualElement _root, _bubble, _tail, _strip, _choices, _past;
+        private readonly VisualElement _root, _bubble, _tail, _strip, _past;
         private readonly Label _bubbleName, _bubbleWords, _bubbleNote, _stripName, _stripWords, _stripNote;
         private readonly ScrollView _pastLines;
 
-        private readonly ChoiceList _list = new ChoiceList();
-        private readonly List<Row> _rows = new List<Row>();
+        private readonly ChoiceRows _rows;
         private readonly List<(string Speaker, string Id, bool IsAnswer)> _said = new List<(string, string, bool)>();
         private IReadOnlyList<Option> _options = new Option[0];
         private Line _line;
         private Vector2? _head;
         private string _link, _note;
-        private bool _isOverHead, _clicked, _clickedRow, _wheelUp;
-        private int _hovered = -1;
+        private bool _isOverHead, _clicked, _wheelUp;
 
         /// <summary>Two presses instead of holding, for important answers.</summary>
-        public bool PressTwice { get => _list.Hold.Twice; set => _list.Hold.Twice = value; }
+        public bool PressTwice { get => _rows.PressTwice; set => _rows.PressTwice = value; }
 
         public string Speaker => _line?.Speaker;
 
@@ -53,7 +44,6 @@ namespace Game.Screens
         public DialogueView(VisualElement layer, VisualTreeAsset layout, VisualTreeAsset rowLayout, GameText text)
         {
             _text = text;
-            _rowLayout = rowLayout;
             _root = layout.Instantiate().Q<VisualElement>("dialogue");
             Localizer.Bind(_root, text);
             _bubble = _root.Q<VisualElement>("bubble");
@@ -65,7 +55,7 @@ namespace Game.Screens
             _stripName = _root.Q<Label>("strip-name");
             _stripWords = _root.Q<Label>("strip-words");
             _stripNote = _root.Q<Label>("strip-note");
-            _choices = _root.Q<VisualElement>("choices");
+            _rows = new ChoiceRows(_root.Q<VisualElement>("choices"), rowLayout);
             _past = _root.Q<VisualElement>("past");
             _pastLines = _root.Q<ScrollView>("past-lines");
 
@@ -96,7 +86,7 @@ namespace Game.Screens
         {
             _line = null;
             _options = new Option[0];
-            _list.Show(new bool[0]);
+            _rows.Ask(new bool[0]);
             Forget();
             ShowPast(false);
             _root.style.display = DisplayStyle.None;
@@ -110,7 +100,7 @@ namespace Game.Screens
             _head = null;
             _isOverHead = line.Speaker != null && isSeen;
             _options = new Option[0];
-            _list.Show(new bool[0]);
+            _rows.Ask(new bool[0]);
             _said.Add((line.Speaker, line.Id, false));
             Forget();
             Refresh();
@@ -120,7 +110,7 @@ namespace Game.Screens
         public void Ask(IReadOnlyList<Option> options)
         {
             _options = options;
-            _list.Show(options.Select(o => o.Hold).ToList());
+            _rows.Ask(options.Select(o => o.Hold).ToList());
             Forget();
             Refresh();
         }
@@ -130,8 +120,7 @@ namespace Game.Screens
             IsRead = false;
             Chosen = null;
             _link = _note = null;
-            _clicked = _clickedRow = _wheelUp = false;
-            _hovered = -1;
+            _clicked = _wheelUp = false;
         }
 
         /// <summary>Call once a frame while the talk goes on. Then IsRead or Chosen may have an answer.</summary>
@@ -151,23 +140,15 @@ namespace Game.Screens
             }
             else
             {
-                var given = _list.Update(new ChoiceInput
-                {
-                    Hovered = _hovered, Clicked = _clickedRow, MouseHeld = input.MouseHeld,
-                    Move = input.Move, UsePressed = input.Next, UseHeld = input.UseHeld, Digit = input.Digit
-                }, seconds);
+                var given = _rows.Tick(input, seconds);
                 if (given >= 0)
                 {
                     Chosen = _options[given].Id;
                     _said.Add((null, Chosen, true));
                 }
-                for (var i = 0; i < _rows.Count; i++)
-                {
-                    _rows[i].Root.EnableInClassList("marked", i == _list.Marked);
-                    _rows[i].Bar.style.width = Length.Percent(_list.Progress(i) * 100);
-                }
             }
-            _clicked = _clickedRow = _wheelUp = false;
+            _clicked = _wheelUp = false;
+            _rows.ForgetClick();
         }
 
         // ---- Notes and past lines ----
@@ -227,25 +208,7 @@ namespace Game.Screens
             ShowNote(_note);
             if (_past.style.display == DisplayStyle.Flex) ShowPast(true);
 
-            _choices.Clear();
-            _rows.Clear();
-            for (var i = 0; i < _options.Count; i++) AddRow(i);
-        }
-
-        private void AddRow(int number)
-        {
-            var root = _rowLayout.Instantiate().Q<VisualElement>("choice");
-            var row = new Row { Root = root, Bar = root.Q<VisualElement>("bar"), Words = root.Q<Label>("words") };
-            row.Words.text = (number + 1) + ". " + _text.Plain(_options[number].Id);
-            root.Q<VisualElement>("track").style.display = _options[number].Hold ? DisplayStyle.Flex : DisplayStyle.None;
-            var hint = root.Q<Label>("hold");
-            hint.style.display = _options[number].Hold ? DisplayStyle.Flex : DisplayStyle.None;
-            hint.text = _text.Get(PressTwice ? "prompt.twice" : "prompt.hold");
-            root.RegisterCallback<PointerEnterEvent>(e => _hovered = number);
-            root.RegisterCallback<PointerLeaveEvent>(e => { if (_hovered == number) _hovered = -1; });
-            root.RegisterCallback<PointerDownEvent>(e => { if (e.button == 0) { _hovered = number; _clickedRow = true; } });
-            _rows.Add(row);
-            _choices.Add(root);
+            _rows.Draw(_options.Select(o => _text.Plain(o.Id)).ToList(), _text.Get(PressTwice ? "prompt.twice" : "prompt.hold"));
         }
 
         /// <summary>Call once a frame, after the camera has moved.</summary>

@@ -37,9 +37,9 @@ namespace Game.Check
             return true;
         }
 
-        /// <summary>Every text the game asks for besides the story: three sentences per observation, and names.</summary>
+        /// <summary>Every text the game asks for besides the story: three sentences and a reminder per observation, and names.</summary>
         public static List<string> FileIds(GameContent c) =>
-            c.Observations.Keys.SelectMany(o => Framings.Select(f => "file." + o + "." + f)).ToList();
+            c.Observations.Keys.SelectMany(o => Framings.Append("seen").Select(f => "file." + o + "." + f)).ToList();
 
         public static List<string> UiIds(IReadOnlyList<GameContent> campaigns)
         {

@@ -9,6 +9,9 @@ namespace Game.Screens
     {
         public bool Next, UseHeld, MouseHeld, Past, Note;
         public int Move, Digit;
+
+        /// <summary>-1 to turn a page back, 1 to turn it forward.</summary>
+        public int Turn;
     }
 
     /// <summary>Reads the keys and the gamepad for talks, cards and pages.</summary>
@@ -17,6 +20,8 @@ namespace Game.Screens
         private readonly InputAction _next = Make("Next", "<Keyboard>/space", "<Keyboard>/e", "<Keyboard>/enter", "<Gamepad>/buttonSouth");
         private readonly InputAction _up = Make("Up", "<Keyboard>/w", "<Keyboard>/upArrow", "<Gamepad>/dpad/up", "<Gamepad>/leftStick/up");
         private readonly InputAction _down = Make("Down", "<Keyboard>/s", "<Keyboard>/downArrow", "<Gamepad>/dpad/down", "<Gamepad>/leftStick/down");
+        private readonly InputAction _left = Make("Left", "<Keyboard>/a", "<Keyboard>/leftArrow", "<Gamepad>/dpad/left", "<Gamepad>/leftShoulder");
+        private readonly InputAction _right = Make("Right", "<Keyboard>/d", "<Keyboard>/rightArrow", "<Gamepad>/dpad/right", "<Gamepad>/rightShoulder");
         private readonly InputAction _past = Make("Past", "<Keyboard>/tab", "<Gamepad>/buttonNorth");
         private readonly InputAction _note = Make("Note", "<Keyboard>/q", "<Gamepad>/buttonWest");
 
@@ -38,6 +43,7 @@ namespace Game.Screens
                 Past = _past.WasPressedThisFrame(),
                 Note = _note.WasPressedThisFrame(),
                 Move = (_down.WasPressedThisFrame() ? 1 : 0) - (_up.WasPressedThisFrame() ? 1 : 0),
+                Turn = (_right.WasPressedThisFrame() ? 1 : 0) - (_left.WasPressedThisFrame() ? 1 : 0),
                 Digit = -1
             };
             for (var i = 0; Keyboard.current != null && i < 9; i++)
@@ -55,7 +61,7 @@ namespace Game.Screens
 
         public void Dispose()
         {
-            foreach (var a in new[] { _next, _up, _down, _past, _note }) a.Dispose();
+            foreach (var a in new[] { _next, _up, _down, _left, _right, _past, _note }) a.Dispose();
         }
     }
 }

@@ -1,0 +1,120 @@
+.journal {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.journal-book {
+    flex-direction: row;
+    width: 1680px;
+    height: 900px;
+}
+
+.journal-side {
+    width: 830px;
+    padding: 48px 40px 32px 48px;
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+    background-color: rgb(218, 205, 180);
+}
+
+.journal-spine {
+    width: 20px;
+    background-color: rgb(164, 148, 120);
+}
+
+.journal-page {
+    width: 830px;
+    padding: 48px 56px 32px 24px;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+    background-color: rgb(226, 214, 190);
+}
+
+.journal-title {
+    font-size: 28px;
+    min-height: 36px;
+    white-space: normal;
+    color: rgb(42, 36, 30);
+}
+
+.journal-question {
+    font-size: 21px;
+    min-height: 28px;
+    white-space: normal;
+    margin-bottom: 16px;
+    color: rgb(90, 78, 62);
+}
+
+.journal-date {
+    font-size: 26px;
+    margin-left: 56px;
+    margin-bottom: 20px;
+    color: rgb(158, 42, 34);
+}
+
+/* Room for the longest sentence. The rule is under it, as on ledger paper. */
+.journal-line {
+    flex-direction: row;
+    min-height: 200px;
+    padding: 14px 0;
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(150, 160, 176);
+}
+
+.journal-margin {
+    width: 56px;
+    align-items: center;
+}
+
+.journal-words {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    font-size: 28px;
+    white-space: normal;
+    color: rgb(38, 40, 72);
+    transition-property: opacity;
+    transition-duration: 0.9s;
+}
+
+.journal-words.wet {
+    opacity: 0;
+    transition-duration: 0s;
+}
+
+/* A pencil tick: two sides of a turned box */
+.journal-tick {
+    width: 11px;
+    height: 24px;
+    margin-top: 4px;
+    rotate: 40deg;
+    border-right-width: 3px;
+    border-bottom-width: 3px;
+    border-right-color: rgb(110, 104, 98);
+    border-bottom-color: rgb(110, 104, 98);
+}
+
+/* Only a narrow stub is left at the spine */
+.journal-page.torn {
+    width: 64px;
+    margin-right: 766px;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    overflow: hidden;
+}
+
+.journal-page.torn > .journal-date,
+.journal-page.torn > .journal-line {
+    display: none;
+}
+
+.journal-keys {
+    font-size: 18px;
+    margin-top: 14px;
+    color: rgb(150, 139, 120);
+}

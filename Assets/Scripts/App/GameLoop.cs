@@ -25,12 +25,13 @@ namespace Game.App
         private ActivityPlayer _player;
         private Curtain _curtain;
         private DialogueView _dialogue;
-        private EveningView _evening;
+        private JournalView _journal;
         private GameText _text;
         private TalkKeys _keys;
         private Session _session;
         private SpotUse _used;
         private bool _talking, _skipping;
+        private IReadOnlyList<string> _repeat = Array.Empty<string>();   // choices of a loaded game that have not been repeated yet
 
         /// <summary>True for a point of the screen that belongs to the interface.</summary>
         public Func<Vector2, bool> IsInterface { get; set; }
@@ -38,16 +39,19 @@ namespace Game.App
         /// <summary>The player can walk. The hint about walking is shown only then.</summary>
         public bool IsExploring => _control != null && _control.enabled;
 
+        /// <summary>Something has happened that must not be lost: a choice, a written line, a door, a new part of the day. Bookmark tells what to keep.</summary>
+        public event Action Reached;
+
         /// <summary>The last scene is over.</summary>
         public event Action Ended;
 
-        public void Open(string storyJson, Session any, GameText text, Curtain curtain, DialogueView dialogue, EveningView evening)
+        public void Open(string storyJson, Session any, GameText text, Curtain curtain, DialogueView dialogue, JournalView journal)
         {
             _player = new ActivityPlayer(storyJson, any);
             _text = text;
             _curtain = curtain;
             _dialogue = dialogue;
-            _evening = evening;
+            _journal = journal;
             _stage.Used += use => _used = use;
             _control.enabled = false;
             _keys = new TalkKeys();
@@ -61,7 +65,8 @@ namespace Game.App
             Halt();
             _session = session;
             _player.Use(session);
-            StartCoroutine(Run(choices));
+            _repeat = choices ?? Array.Empty<string>();
+            StartCoroutine(Run());
         }
 
         /// <summary>Stops everything at once and goes black.</summary>
@@ -72,7 +77,7 @@ namespace Game.App
             _control.enabled = false;
             _dialogue.Close();
             _stage.EndTalk();
-            _evening.Close();
+            _journal.Close();
             _curtain.Shut();
             _places.Leave();
         }
@@ -82,12 +87,12 @@ namespace Game.App
         /// So nothing that has been said can be lost or taken back.
         /// </summary>
         public (GameState State, IReadOnlyList<string> Choices) Bookmark() =>
-            _talking ? (_player.StartState, _player.Choices.ToList()) : (_session.State, (IReadOnlyList<string>)Array.Empty<string>());
+            _talking ? (_player.StartState, _player.Choices.ToList()) : (_session.State, _repeat);
 
         /// <summary>For the developer: runs through the talk with random choices.</summary>
         public void SkipTalk() => _skipping = _talking;
 
-        private IEnumerator Run(IReadOnlyList<string> choices)
+        private IEnumerator Run()
         {
             string day = null;
             var phase = -1;
@@ -95,6 +100,7 @@ namespace Game.App
 
             while (true)
             {
+                Reached?.Invoke();
                 var s = _session.State;
                 if (s.Day != day || s.Phase != phase)
                 {
@@ -131,8 +137,7 @@ namespace Game.App
                         if (here != (s.Place, s.Spot)) yield return Arrive(s.Place, s.Spot, Array.Empty<string>());
                         else Show();
                         here = (s.Place, s.Spot);
-                        yield return Talk(choices);
-                        choices = null;
+                        yield return Talk();
                         _session.Submit(new FinishActivity());
                         break;
 
@@ -180,10 +185,11 @@ namespace Game.App
             _control.enabled = false;
         }
 
-        private IEnumerator Talk(IReadOnlyList<string> choices)
+        private IEnumerator Talk()
         {
-            var before = _player.Begin(choices);
+            var before = _player.Begin(_repeat);
             _talking = true;
+            _repeat = Array.Empty<string>();
             _dialogue.Open(before);
             _stage.LookAt(_session.Content.Activities[_session.State.Running].With.FirstOrDefault());
             while (true)
@@ -207,6 +213,7 @@ namespace Game.App
                     while (_dialogue.Chosen == null && !_skipping) { yield return null; _dialogue.Tick(_keys.Read(), Time.unscaledDeltaTime); }
                 }
                 _player.Choose(_dialogue.Chosen ?? options[UnityEngine.Random.Range(0, options.Count)].Id);
+                Reached?.Invoke();   // before the reply is shown, so that leaving cannot take the choice back
             }
             _talking = _skipping = false;
             _dialogue.Close();
@@ -220,19 +227,21 @@ namespace Game.App
             _stage.Walk(parts[0], parts[1]);
         }
 
-        /// <summary>Until step 16 Alexei writes by himself: the first things he noticed today, in a dry voice.</summary>
+        /// <summary>The journal lies open until the player closes it. The rules carry out what he asks for, line by line.</summary>
         private IEnumerator Write()
         {
-            var state = _session.State;
-            bool isWritten = state.Pages.Any(p => p.Day == state.Day && p.Entries.Count > 0);   // after going on from here
-            if (!isWritten)
-                foreach (var o in state.Observed.Where(o => _session.Content.Observations[o].Day == state.Day).Take(Rules.MaxEntries).ToList())
-                    _session.Submit(new WriteEntry(o, Framing.Record));
-            var entries = _session.State.Pages.Where(p => p.Day == state.Day).SelectMany(p => p.Entries);
-            _evening.Show(state.Day, entries.Select(e => "file." + e.Observation + "." + e.Framing.ToString().ToLowerInvariant()).ToList());
-            do yield return null;
-            while (!IsNextPressed());
-            _evening.Close();
+            _journal.Open(_session.State, _session.Content);
+            while (true)
+            {
+                yield return null;
+                var command = _journal.Tick(_keys.Read(), Time.unscaledDeltaTime);
+                if (_journal.IsClosed) break;
+                if (command == null) continue;
+                _session.Submit(command);
+                Reached?.Invoke();
+                _journal.Follow(_session.State);
+            }
+            _journal.Close();
         }
 
         private IEnumerator ShowDay(string day)

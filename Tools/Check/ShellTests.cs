@@ -94,6 +94,8 @@ namespace Game.Check
                     var phase = loaded.Content.Days.First(d => d.Id == visit.Value.Day).Phases[visit.Value.Phase];
                     Test.Is(phase.Place == place || (visit.Value.Spot != null && phase.Places.Contains(place)) || phase.Activities.Any(a => loaded.Content.Activities[a].Place == place), "the visit really leads to " + place);
                 }
+                JournalTests.RunOnTheGame(loaded.Content, auto, loaded.Text);
+                SaveTests.RunOnTheGame(loaded.Content, auto);
                 Test.Is(new SaveJson().Same(auto.PlayTo(loaded.Content.Days[6].Id, 7), auto.PlayTo(loaded.Content.Days[6].Id, 7)), "the same seed plays the same game");
             }
 

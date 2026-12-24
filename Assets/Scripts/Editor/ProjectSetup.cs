@@ -31,6 +31,7 @@ namespace Game.EditorTools
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             try
             {
+                Remove("Assets/UI/Talk", "Assets/UI/Evening");   // before the data is linked, or it would keep links to nothing
                 MakePanel();
                 GreyArt.Import();
                 AssetDatabase.SaveAssets();
@@ -39,20 +40,16 @@ namespace Game.EditorTools
                 AssetDatabase.SaveAssets();
                 GreyPlaces.MakeMissing();
                 MakeScene();
-                RemoveOldFiles();
+                Remove("Assets/Scripts/Screens/Menu/WalkHint.cs", "Assets/Scripts/Screens/Talk", "Assets/Scripts/Screens/Evening");
                 Say("The project is set up. Press Play.", "Проект настроен. Нажмите Play.");
             }
             catch (SetupException e) { Say(e.Message, e.Russian); }
         }
 
         /// <summary>Stand-ins from earlier steps that something else has replaced. An archive cannot take them away.</summary>
-        private static void RemoveOldFiles()
+        private static void Remove(params string[] files)
         {
-            foreach (var file in new[]
-            {
-                "Assets/Scripts/Screens/Menu/WalkHint.cs",
-                "Assets/Scripts/Screens/Talk", "Assets/UI/Talk"
-            })
+            foreach (var file in files)
                 if ((File.Exists(file) || Directory.Exists(file)) && AssetDatabase.DeleteAsset(file)) Debug.Log("Removed, no longer used: " + file);
         }
 

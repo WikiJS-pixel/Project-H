@@ -240,9 +240,8 @@ namespace Game.Check
             foreach (var e in page) Console.WriteLine("  \"" + Entry(e) + "\"");
 
             var options = new List<(string, Action)>();
-            if (page.Count < Rules.MaxEntries)
-                foreach (var o in _c.Observations.Values.Where(o => o.Day == s.Day && s.Observed.Contains(o.Id) && page.All(e => e.Observation != o.Id)))
-                    options.Add((Text("file." + o.Id + ".record") ?? o.Id, () => Write(o.Id)));
+            if (!JournalPlan.IsFull(s))
+                foreach (var o in JournalPlan.Unwritten(s, _c)) options.Add((Text(JournalPlan.ReminderId(o)) ?? o, () => Write(o)));
             var earlier = s.Pages.Where(p => p.Sealed && !p.Torn).ToList();
             if (earlier.Count > 0) options.Add((L("Tear out an earlier page", "Вырвать прежнюю страницу"), () => Tear(earlier)));
             options.Add((L("Close the log for tonight", "Закрыть журнал до завтра"), () => Submit(new Advance())));
@@ -251,10 +250,7 @@ namespace Game.Check
 
         private void Write(string observation)
         {
-            // The three sentences carry no labels, and their order differs from one observation to the next.
-            var turn = observation.Sum(ch => ch) % 3;
-            var framings = Enumerable.Range(0, 3).Select(i => (Framing)((i + turn) % 3)).ToList();
-            var options = framings.Select(f => (Entry(new FileEntry(observation, f)), (Action)(() =>
+            var options = JournalPlan.Order(observation).Select(f => (Entry(new FileEntry(observation, f)), (Action)(() =>
             {
                 if (Confirm(L("Write it? It can never be changed.", "Записать? Изменить будет нельзя."))) Submit(new WriteEntry(observation, f));
             }))).ToList();
@@ -323,11 +319,7 @@ namespace Game.Check
                 ? new SaveFile { Campaign = _c.Campaign, GameVersion = "terminal", SavedAtUtc = DateTime.UtcNow.ToString("o"), State = _player.StartState, Choices = _player.Choices.ToList() }
                 : new SaveFile { Campaign = _c.Campaign, GameVersion = "terminal", SavedAtUtc = DateTime.UtcNow.ToString("o"), State = _session.State };
 
-            Directory.CreateDirectory(Path.GetDirectoryName(_savePath));
-            var temp = _savePath + ".tmp";
-            File.WriteAllText(temp, _json.Write(save));
-            if (File.Exists(_savePath)) File.Copy(_savePath, _savePath + ".bak", true);
-            File.Move(temp, _savePath, true);
+            SafeFile.Write(_savePath, _json.Write(save));
         }
 
         private void ShowDay()
@@ -353,7 +345,7 @@ namespace Game.Check
             return Regex.Replace(text, @"<t=[^>]*>(.*?)</t>", "$1*");
         }
 
-        private string Entry(FileEntry e) => Text("file." + e.Observation + "." + e.Framing.ToString().ToLowerInvariant())
+        private string Entry(FileEntry e) => Text(JournalPlan.SentenceId(e.Observation, e.Framing))
             ?? "(" + e.Framing.ToString().ToLowerInvariant() + ": " + e.Observation + ")";
 
         private string Name(string id, string fallback) => Text(id) ?? fallback;

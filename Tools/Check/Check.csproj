@@ -15,7 +15,10 @@
     <Compile Include="../../Assets/Scripts/App/AutoPlayer.cs" />
     <Compile Include="../../Assets/Scripts/App/ContentLoader.cs" />
     <Compile Include="../../Assets/Scripts/App/GameText.cs" />
+    <Compile Include="../../Assets/Scripts/App/JournalPlan.cs" />
+    <Compile Include="../../Assets/Scripts/App/SafeFile.cs" />
     <Compile Include="../../Assets/Scripts/App/SaveJson.cs" />
+    <Compile Include="../../Assets/Scripts/App/SaveStore.cs" />
     <Compile Include="../../Assets/Scripts/App/Settings.cs" />
     <Compile Include="../../Assets/Scripts/App/Startup.cs" />
     <Compile Include="../../Assets/Scripts/App/StagePlan.cs" />
@@ -24,6 +27,8 @@
     <Compile Include="../../Assets/Scripts/App/UiText.cs" />
     <Compile Include="../../Assets/Scripts/Screens/Common/HoldGesture.cs" />
     <Compile Include="../../Assets/Scripts/Screens/Dialogue/ChoiceList.cs" />
+    <Compile Include="../../Assets/Scripts/Screens/Journal/JournalDesk.cs" />
+    <Compile Include="../../Assets/Scripts/Screens/Menu/MenuDesk.cs" />
     <Compile Include="../../Assets/Scripts/World/Approach.cs" />
     <Compile Include="../../Assets/Scripts/World/WalkMap.cs" />
     <Compile Include="../../Assets/Scripts/World/WalkMotion.cs" />

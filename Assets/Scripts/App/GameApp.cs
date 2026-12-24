@@ -39,9 +39,13 @@ namespace Game.App
         private DeveloperPanel _panel;
         private StartView _start;
         private DialogueView _talk;
+        private JournalView _journal;
         private VisualElement _hint;
+        private VisualElement _notice;
+        private TalkKeys _keys;
+        private SaveStore _store;
+        private int _slot;   // the playthrough that is being played
         private int _jumps;
-        private (GameState State, IReadOnlyList<string> Choices)? _bookmark;   // where the player stopped. Step 17 writes it to the disk.
 
         public GameContent Content { get; private set; }
         public GameText Text { get; private set; }
@@ -112,11 +116,18 @@ namespace Game.App
             _stage.Open(_data.Person, new PromptLayer(_world.rootVisualElement, _data.Layout("Prompt"), Text), _talk);
             _control.IsInterface = _loop.IsInterface = IsInterface;
             _control.PressTwice = _settings.PressTwice;
-            _loop.Open(story.storyJson, Session, Text, curtain, _talk, new EveningView(_screens.rootVisualElement, _data.Layout("Evening"), Text));
-            _loop.Ended += () => { IsPlaying = false; _bookmark = null; _start.Show(false); };
+            _journal = new JournalView(_screens.rootVisualElement, _data.Layout("Journal"), _data.Layout("Choice"), Text) { PressTwice = _settings.PressTwice };
+            _loop.Open(story.storyJson, Session, Text, curtain, _talk, _journal);
+            _loop.Reached += Save;
+            _loop.Ended += ShowStart;
 
-            _start = new StartView(_menu.rootVisualElement, _data.Layout("Start"), this);
-            _start.Show(false);
+            _store = new SaveStore(Path.Combine(Application.persistentDataPath, "Saves"), content);
+            _keys = new TalkKeys();
+            _start = new StartView(_menu.rootVisualElement, _data.Layout("Start"), _data.Layout("Choice"), Text, IsDeveloper) { PressTwice = _settings.PressTwice };
+            _notice = _data.Layout("Notice").Instantiate().Q<VisualElement>("notice");
+            Localizer.Bind(_notice, Text);
+            _menu.rootVisualElement.Add(_notice);
+            ShowStart();
             if (IsDeveloper)
             {
                 _panel = new DeveloperPanel(this);
@@ -137,7 +148,10 @@ namespace Game.App
 
         private void Update()
         {
-            if (_hint != null) _hint.style.display = _loop.IsExploring ? DisplayStyle.Flex : DisplayStyle.None;
+            if (_store == null) return;
+            _hint.style.display = _loop.IsExploring ? DisplayStyle.Flex : DisplayStyle.None;
+            _notice.style.display = _store.Failure != null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (_start.IsOpen) Do(_start.Tick(_keys.Read(), Time.unscaledDeltaTime));
             if (Keyboard.current == null) return;
 
             // The key left of 1: ` on an English keyboard, Ё on a Russian one.
@@ -145,26 +159,58 @@ namespace Game.App
             if (Keyboard.current.escapeKey.wasPressedThisFrame && IsPlaying) Pause();
         }
 
-        // ---- What the first screen asks for ----
+        // ---- The first screen and the saves ----
 
-        public void NewGame() => Play(new Rules(Content).NewGame());
-
-        public void Resume()
+        private void ShowStart()
         {
-            if (_bookmark.HasValue) Play(_bookmark.Value.State, _bookmark.Value.Choices);
+            IsPlaying = false;
+            var slots = Enumerable.Range(IsDeveloper ? SaveStore.Developer : 1, SaveStore.Slots + (IsDeveloper ? 1 : 0)).Select(_store.Read).ToList();
+            _start.Show(slots, !Application.isEditor);
+        }
+
+        private void Do(MenuItem item)
+        {
+            if (item == null) return;
+            switch (item.Act)
+            {
+                case MenuAct.GoOn: Play(item.Slot.Number, item.Slot.Save.State, item.Slot.Save.Choices); break;
+                case MenuAct.New: Play(item.Slot.Number, new Rules(Content).NewGame()); break;
+                case MenuAct.Erase:
+                    try { _store.Erase(item.Slot.Number); }
+                    catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Debug.LogWarning("The save could not be erased. " + e.Message, this); }
+                    ShowStart();
+                    break;
+                case MenuAct.Folder: Application.OpenURL("file://" + _store.Folder); break;
+                case MenuAct.Quit: Application.Quit(); break;
+            }
+        }
+
+        /// <summary>The only place where the game is saved. The player never does it himself, and cannot go back.</summary>
+        private void Save()
+        {
+            var (state, choices) = _loop.Bookmark();
+            _store.Write(_slot, new SaveFile
+            {
+                Campaign = Content.Campaign, GameVersion = Application.version, SavedAtUtc = DateTime.UtcNow.ToString("o"),
+                State = state, Choices = choices
+            });
         }
 
         /// <summary>Back to the first screen. Going on starts exactly here.</summary>
         private void Pause()
         {
-            _bookmark = _loop.Bookmark();
+            Save();
             _loop.Halt();
-            IsPlaying = false;
-            _start.Show(true);
+            ShowStart();
         }
 
-        private void Play(GameState state, IReadOnlyList<string> choices = null)
+        private void OnApplicationQuit() => _store?.Finish();
+
+        private void OnDestroy() => _keys?.Dispose();
+
+        private void Play(int slot, GameState state, IReadOnlyList<string> choices = null)
         {
+            _slot = slot;
             Session = new Session(Content, state);
             Session.Changed += (before, after) => StateChanged?.Invoke();
             Session.Rejected += why => Debug.LogError("A command was refused. " + why, this);
@@ -184,7 +230,7 @@ namespace Game.App
         // ---- What the developer asks for ----
 
         /// <summary>A part of a day, as if somebody had played up to it. Every jump plays a different game.</summary>
-        public void JumpTo(string day, int phase = 0) => Play(PlayTo(day, phase));
+        public void JumpTo(string day, int phase = 0) => Play(SaveStore.Developer, PlayTo(day, phase));
 
         /// <summary>The first moment of the story in which Alexei can be in this place.</summary>
         public void Visit(string place)
@@ -192,7 +238,7 @@ namespace Game.App
             var visit = StagePlan.FirstVisit(place, Content);
             if (visit == null) { Debug.LogWarning("The story never comes to '" + place + "'."); return; }
             var state = PlayTo(visit.Value.Day, visit.Value.Phase);
-            Play(visit.Value.Spot == null ? state : state with { Place = place, Spot = visit.Value.Spot });
+            Play(SaveStore.Developer, visit.Value.Spot == null ? state : state with { Place = place, Spot = visit.Value.Spot });
         }
 
         public void SkipTalk() => _loop.SkipTalk();
@@ -210,6 +256,8 @@ namespace Game.App
             {
                 _control.PressTwice = value;
                 _talk.PressTwice = value;
+                _journal.PressTwice = value;
+                _start.PressTwice = value;
                 Remember(_settings with { PressTwice = value });
             }
         }

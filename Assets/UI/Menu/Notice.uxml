@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Menu.uss" />
+    <!-- Over everything, and only while the game cannot be written to the disk. -->
+    <ui:VisualElement name="notice" class="notice" picking-mode="Ignore">
+        <ui:Label text="#save.failed" class="notice-text" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

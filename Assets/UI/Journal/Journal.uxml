@@ -1,0 +1,30 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Journal.uss" />
+    <!-- An open account book. On the left what can be done, on the right a page: a date and three lines. -->
+    <ui:VisualElement name="journal" class="journal">
+        <ui:VisualElement class="journal-book">
+            <ui:VisualElement class="journal-side">
+                <ui:Label name="title" class="journal-title" />
+                <ui:Label name="question" class="journal-question" />
+                <ui:VisualElement name="items" />
+            </ui:VisualElement>
+            <ui:VisualElement class="journal-spine" />
+            <ui:VisualElement name="page" class="journal-page">
+                <ui:Label name="date" class="journal-date" />
+                <ui:VisualElement class="journal-line">
+                    <ui:VisualElement class="journal-margin"><ui:VisualElement name="tick" class="journal-tick" /></ui:VisualElement>
+                    <ui:Label name="words" class="journal-words" />
+                </ui:VisualElement>
+                <ui:VisualElement class="journal-line">
+                    <ui:VisualElement class="journal-margin"><ui:VisualElement name="tick" class="journal-tick" /></ui:VisualElement>
+                    <ui:Label name="words" class="journal-words" />
+                </ui:VisualElement>
+                <ui:VisualElement class="journal-line">
+                    <ui:VisualElement class="journal-margin"><ui:VisualElement name="tick" class="journal-tick" /></ui:VisualElement>
+                    <ui:Label name="words" class="journal-words" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label text="#journal.keys" class="journal-keys" />
+    </ui:VisualElement>
+</ui:UXML>
