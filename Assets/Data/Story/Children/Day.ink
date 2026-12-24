@@ -1,27 +1,171 @@
-// draft: en
+// draft: ru
+// День 3, понедельник 27 мая 1918. Чехословацкий корпус поднялся два дня назад. Лидин читает журнал. Остальные дети приехали. Матроса Нагорного уводят.
+
 === children_arrival
+Понедельник. Лидин приходит до восьми и читает журнал стоя, не снимая пальто. #id:children_arrival.0010
+{
+- empty_pages() > 0:
+    Страница пустая. Я сказал: каждый день, без пропусков. #id:children_arrival.0300 #by:lidin
+    Пустая страница — тоже запись, Горин. Её тоже прочтут. #id:children_arrival.0310 #by:lidin
+- names("nicholas") or names("alexandra"):
+    Хорошо. Кто, где, в котором часу. Продолжайте так. #id:children_arrival.0230 #by:lidin
+- else:
+    О самих арестованных ни строчки. Что они делают целыми днями? Спят? #id:children_arrival.0320 #by:lidin
+}
+{ names("senka"):
+    Караульный и сахар. Это я передам. #id:children_arrival.0250 #by:lidin
+    Он говорит это так же ровно, как всё остальное, и переворачивает страницу. #id:children_arrival.0260
+}
+{ names("maria"):
+    Дочь спросила, как вас зовут. Кто с кем говорит — пишите всегда. А вот что вам показалось — к делу не относится. #id:children_arrival.0270 #by:lidin
+}
+{ names("demidova") or names("botkin"):
+    Горничная. Доктор. Тоже нужно. Они выходят чаще, чем остальные. #id:children_arrival.0280 #by:lidin
+}
+Остальные приехали в четверг. Теперь их в доме вдвое больше. Смотрите в оба. #id:children_arrival.0290 #by:lidin
+На юге встали чехи. Целый корпус, с винтовками, по всей железной дороге. От Челябинска до нас двести вёрст. Всякий, кто подойдёт к этому дому, теперь может прийти не просто так. #id:children_arrival.0330 #by:lidin
+Он возвращает журнал и поднимается к коменданту. #id:children_arrival.0080
+С четверга в доме шумно. Из Тобольска приехали ещё три дочери и сын. #id:children_arrival.0090
+Их сундуки задержали на вокзале для обыска. Только сегодня утром их подняли наверх — вскрытые и кое-как закрытые. #id:children_arrival.0100
+Из охраны никто носить не станет. Ольга, старшая, и Татьяна, которая всеми распоряжается, вдвоём тащат по лестнице чемодан. #id:children_arrival.0110
 ~ observe("children.suitcases")
+Ольга, ремень. #id:children_arrival.0120 #by:tatiana
+Держу. Иди, Таня. #id:children_arrival.0130 #by:olga
+За ними матрос несёт на руках тринадцатилетнего мальчика, бережно, будто тот стеклянный. Мальчик — наследник. Матрос Нагорный ходит за ним с малых лет. #id:children_arrival.0140
 ~ observe("children.carried")
+Осторожнее, ступенька, Алексей Николаевич. #id:children_arrival.0150 #by:nagorny
+Я сам могу ходить. #id:children_arrival.0160 #by:tsarevich
+Завтра будете ходить. А сегодня потерпите. #id:children_arrival.0170 #by:nagorny
+Через плечо матроса мальчик смотрит прямо на Алексея. Ему никто не объяснил, что на часовых не смотрят. #id:children_arrival.0180
+Из кухни в конце коридора пахнет луком. Повар Харитонов и камердинер Трупп вполголоса спорят из-за муки. #id:children_arrival.0190
 ~ observe("children.kitchen")
-The house is loud now. #id:children_arrival.0010
+На сегодня хватит. А завтра посмотрим. #id:children_arrival.0200 #by:kharitonov
+Вы это вчера говорили. #id:children_arrival.0210 #by:trupp
+И вчера хватило. #id:children_arrival.0220 #by:kharitonov
 -> END
+
 === children_nicholas
+Снова прогулка. Сегодня бывший царь не пилит дрова. Он сидит на скамье у забора с книгой и не переворачивает страниц. #id:children_nicholas.0010
+Пост Алексея — в трёх шагах от скамьи. «Сидел на скамье» — на три строки не хватит. #id:children_nicholas.0020
+К вечеру будет дождь. Я всегда угадываю. #id:children_nicholas.0030 #by:nicholas
+Простите. Я с детства веду дневник, и погоду всегда записываю первой. #id:children_nicholas.0040 #by:nicholas
+* [Спросить, что ещё он записывает. #id:children_nicholas.0050]
+    А что ещё вы записываете? #id:children_nicholas.0060 #by:alexei_gorin
+    Кто пришёл, кто ушёл. Что ели. Должно быть, то же, что и вы. #id:children_nicholas.0070 #by:nicholas
+* [Промолчать. #id:children_nicholas.0080]
+    Николай кивает, будто и это ответ. #id:children_nicholas.0090
+- Хуже всего погода была в <t=headquarters>Ставке</t>, весной шестнадцатого года. Одиннадцать дней дождя. #id:children_nicholas.0100 #by:nicholas
+Мы не могли сдвинуть орудия. Грязь я помню лучше, чем сражения. #id:children_nicholas.0110 #by:nicholas
 ~ observe("children.nicholas_war")
-He talks about the weather at <t=headquarters>headquarters</t>. #id:children_nicholas.0010
+Вы, кажется, были слишком молоды для войны. #id:children_nicholas.0120 #by:nicholas
+* [Рассказать о брате. #id:children_nicholas.0130]
+    А брат — нет. #id:children_nicholas.0140 #by:alexei_gorin
+    Упокой, Господи, его душу. Я молюсь за всех них, каждую ночь. #id:children_nicholas.0150 #by:nicholas
+* [Спросить, почему он не прекратил войну. #id:children_nicholas.0160]
+    Почему вы её не прекратили? #id:children_nicholas.0170 #by:alexei_gorin
+    Войну не так просто прекратить. Вы это узнаете, если Бог даст вам дожить. #id:children_nicholas.0180 #by:nicholas
+* {seen("whitewash.wood")} [Спросить, пилит ли он ещё дрова. #id:children_nicholas.0190]
+    Вы всё ещё пилите дрова? #id:children_nicholas.0200 #by:alexei_gorin
+    Каждый день. Это единственное полезное дело, которое мне оставили. #id:children_nicholas.0210 #by:nicholas
+- Часовой у ворот кричит, что прогулка окончена. Николай закрывает книгу на той же странице, на которой открыл. #id:children_nicholas.0220
 -> END
-=== children_matvei
-~ observe("children.matvei_fired")
-Matvei looks at his own hands. #id:children_matvei.0010
--> END
+
 === children_leib
-~ observe("children.leib_pogrom")
-Leib goes on sewing while he tells it. #id:children_leib.0010
+Целую неделю Алексей носит в вещмешке узел с работой матери. Сегодня он наконец относит его портному Лейбу. #id:children_leib.0010
+Мастерская — одна комната ниже уровня улицы. Лейб сидит у окна с пальто на коленях. #id:children_leib.0020
+Дарьин сын. Клади на стол. #id:children_leib.0030 #by:leib
+Ты ведь из ипатьевского дома. Правда, что там теперь дети? #id:children_leib.0040 #by:leib
+* [Ответить. #id:children_leib.0050]
+    Пятеро. Младшему тринадцать. #id:children_leib.0060 #by:alexei_gorin
+* [Спросить, зачем ему знать. #id:children_leib.0070]
+    А вам зачем? #id:children_leib.0080 #by:alexei_gorin
+- Я тебе скажу, зачем спрашиваю. #id:children_leib.0090 #by:leib
+Какое-то время слышна только игла. #id:children_leib.0100
+В пятом году вышел манифест, а наутро по улице пошли люди с иконами и с его портретом. Пели. #id:children_leib.0110 #by:leib
+Жена и дочка были в лавке. Я был через две улицы — ходил за нитками. #id:children_leib.0120 #by:leib
+~ set_flag("heard_pogrom")
+Через десять лет армия решила, что мы все немецкие шпионы, и посадила остальных на поезд на восток. Вот я и здесь, мечу петли для твоей матери. #id:children_leib.0130 #by:leib
+Меня спрашивают: это царь сделал? Царь сидел во дворце. А те, кто это сделал, несли его портрет. Понимай как знаешь. #id:children_leib.0250 #by:leib
+* [Сказать, что значит, это его вина. #id:children_leib.0150]
+    Значит, это его рук дело. #id:children_leib.0160 #by:alexei_gorin
+    Может быть. А дети чьих рук дело? #id:children_leib.0260 #by:leib
+* [Сказать, что значит, он ни при чём. #id:children_leib.0180]
+    Значит, он ни при чём. #id:children_leib.0190 #by:alexei_gorin
+    Но кто-то же их пустил. #id:children_leib.0270 #by:leib
+* [Сказать, что отец тоже нёс этот портрет. #id:children_leib.0210]
+    Мой отец тоже нёс его портрет. Девятого января. #id:children_leib.0220 #by:alexei_gorin
+    Лейб впервые перестаёт шить. #id:children_leib.0230
+    Тогда ты знаешь, на что годится портрет. #id:children_leib.0240 #by:leib
+- Так вот слушай, Дарьин сын. Детей не трогают. Ни его, ни моих. В свою книгу можешь этого не писать. Ты это просто запомни. #id:children_leib.0280 #by:leib
 -> END
+
 === children_mother
-~ observe("children.brother")
-She has kept your brother's last letter. #id:children_mother.0010
+Рано ты. Случилось что? #id:children_mother.0020 #by:darya
+Мать не дожидается ответа. Она уже сняла с полки под иконой жестяную коробку. Сегодня Стёпе исполнилось бы двадцать пять. #id:children_mother.0190
+Прочти мне. У тебя глаза лучше. #id:children_mother.0200 #by:darya
+Письмо сложено вчетверо и от частого чтения стало мягким, как тряпица. #id:children_mother.0210
+Степан писал его карандашом в конце августа 1915 года, где-то под Вильной. Через три недели его не стало. #id:children_mother.0110
+«Говорят, государь сам принял командование, и теперь всё пойдёт лучше». #id:children_mother.0130 #by:alexei_gorin
+Верил Стёпа. #id:children_mother.0220 #by:darya
+* [Дочитать до конца. #id:children_mother.0150]
+    Дальше — про сапоги, про её больную ногу и продали ли корову. #id:children_mother.0160
+* [Сказать, что лучше не пошло. #id:children_mother.0230]
+    Не пошло лучше, мама. Он верил, и отец верил. И где они? #id:children_mother.0240 #by:alexei_gorin
+    Там, где врать не надо. #id:children_mother.0250 #by:darya
+* [Сложить письмо. #id:children_mother.0170]
+    Она следит за его руками, пока письмо не возвращается в коробку. #id:children_mother.0180
+- Мальчика-то привезли? Говорят, на руках несли. #id:children_mother.0260 #by:darya
+Молоко ему нужно. Я бы снесла, да кто меня пустит. #id:children_mother.0270 #by:darya
+За стеной что-то двигают. Там Агафья. Мать понижает голос, хотя ничего такого не сказала. #id:children_mother.0280
 -> END
+
+=== children_matvei
+Ужин в караульной. Щи, чёрный хлеб и спор о матросе, которого сегодня днём арестовали. #id:children_matvei.0010
+К тому времени, как кончается хлеб, спор переходит на царя. За дальним столом кричат про верёвку. #id:children_matvei.0020
+Старый Матвей ест один за ближним столом, спиной к стене, и молчит. Когда Алексей садится напротив, он заговаривает, не поднимая глаз. #id:children_matvei.0030
+Ты теперь книгу ведёшь. Сенька говорит. #id:children_matvei.0040 #by:matvei
+И ещё Сенька говорит, у тебя отца в Питере убили. В пятом. #id:children_matvei.0050 #by:matvei
+* [Подтвердить. #id:children_matvei.0060]
+    Да. #id:children_matvei.0070 #by:alexei_gorin
+* [Сказать, что Сенька слишком много болтает. #id:children_matvei.0080]
+    Сенька слишком много болтает. #id:children_matvei.0090 #by:alexei_gorin
+    Это да. #id:children_matvei.0100 #by:matvei
+- Ты их послушай. Верёвку им. Ни один из них в живого человека не стрелял. #id:children_matvei.0110 #by:matvei
+А я стрелял. Я в ту зиму служил в гвардии. Нас поставили у Александровского сада, на снегу, с самого рассвета. #id:children_matvei.0120 #by:matvei
+Офицер что-то прочитал. Никто ни слова не расслышал. Потом скомандовал «пли», и мы дали залп. #id:children_matvei.0130 #by:matvei
+~ observe("children.matvei_fired")
+Кто офицеру приказал, не знаю. Мне было двадцать два, и я замёрз. #id:children_matvei.0140 #by:matvei
+Осенью отслужил и уехал сюда, на Урал. Чтоб ни одной питерской улицы больше не видеть. #id:children_matvei.0240 #by:matvei
+* [Спросить, целился ли он поверх голов. #id:children_matvei.0150]
+    Ты целился поверх голов? #id:children_matvei.0160 #by:alexei_gorin
+    Все говорят, что поверх голов. Все до одного. Посчитай убитых, сам поймёшь. #id:children_matvei.0170 #by:matvei
+* [Спросить, был ли это приказ царя. #id:children_matvei.0180]
+    Это царь приказал? #id:children_matvei.0190 #by:alexei_gorin
+    Его и в городе-то не было. Но солдаты были его, и дворец его, и имя его. #id:children_matvei.0200 #by:matvei
+* [Встать и уйти. #id:children_matvei.0210]
+    ~ add_trust("Barracks", -1)
+    Матвей снова берёт ложку и продолжает есть, медленно. #id:children_matvei.0220
+    -> END
+- Авдееву я этого не говорил. Бывшему гвардейцу царя стеречь не дадут. Теперь ты знаешь. #id:children_matvei.0250 #by:matvei
+Он кивает на журнал. #id:children_matvei.0260
+Твоё дело, писарь. #id:children_matvei.0270 #by:matvei
+-> END
+
 === children_senka
+Ужин в караульной. Сенька занял ему место за дальним столом и где-то раздобыл вторую миску. #id:children_senka.0010
+Слыхал? Матроса забрали. Нагорного. #id:children_senka.0020 #by:senka
+Кто-то полез к мальчишке на кровать за золотой цепочкой, той, с образками. Матрос его за руку схватил и поднял крик. #id:children_senka.0030 #by:senka
 ~ observe("children.chain")
-Senka saw who took the chain. #id:children_senka.0010
+Сенька рассказывает так, как рассказывает всё, — громко и размахивая руками. Только не говорит, чья это была рука. #id:children_senka.0150
+* [Спросить, чья это была рука. #id:children_senka.0050]
+    Чья рука? #id:children_senka.0060 #by:alexei_gorin
+    Мне откуда знать? В том доме рук много. #id:children_senka.0070 #by:senka
+    Он смотрит в свою миску. #id:children_senka.0080
+* [Спросить, что будет с матросом. #id:children_senka.0090]
+    Что с ним теперь будет? #id:children_senka.0100 #by:alexei_gorin
+    Тюрьма. А там кто его знает. #id:children_senka.0110 #by:senka
+* [Есть суп. #id:children_senka.0120]
+    ~ add_trust("Barracks", 1)
+    Вот и ешь. Тебя никто ни о чём не спрашивал. #id:children_senka.0130 #by:senka
+- Мальчишка, говорят, плакал. Не из-за цепочки. Из-за матроса. #id:children_senka.0140 #by:senka
 -> END

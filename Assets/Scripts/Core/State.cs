@@ -35,6 +35,9 @@ namespace Game.Core
         public bool Sealed { get; init; }
         public bool Torn { get; init; }
         public bool Copied { get; init; }
+
+        /// <summary>The readers have seen this page. They do by the next day. Tearing it out later does not take the words back.</summary>
+        public bool Read { get; init; }
     }
 
     public sealed record FileEntry(string Observation, Framing Framing);

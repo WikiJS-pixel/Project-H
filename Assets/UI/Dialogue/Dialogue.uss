@@ -1,0 +1,145 @@
+.dialogue {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+/* The code sets left and top to the point above the head. The bubble hangs over that point. */
+.bubble {
+    position: absolute;
+    translate: -50% -100%;
+    max-width: 620px;
+    padding: 14px 24px 18px 24px;
+    margin-bottom: 14px;
+    border-radius: 6px;
+    background-color: rgb(226, 214, 190);
+}
+
+.bubble-tail {
+    position: absolute;
+    bottom: -7px;
+    width: 14px;
+    height: 14px;
+    translate: -50% 0;
+    rotate: 45deg;
+    background-color: rgb(226, 214, 190);
+}
+
+.dialogue-name {
+    font-size: 20px;
+    color: rgb(158, 42, 34);
+}
+
+.dialogue-words {
+    font-size: 27px;
+    white-space: normal;
+    color: rgb(42, 36, 30);
+}
+
+.dialogue-note {
+    font-size: 21px;
+    white-space: normal;
+    color: rgb(90, 78, 62);
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top-width: 1px;
+    border-top-color: rgb(170, 155, 128);
+}
+
+.dialogue-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 20px;
+    align-items: center;
+}
+
+.strip {
+    width: 1100px;
+    padding: 18px 32px;
+    border-radius: 4px;
+    background-color: rgba(226, 214, 190, 0.97);
+}
+
+.dialogue-keys {
+    font-size: 18px;
+    color: rgb(150, 139, 120);
+    margin-top: 8px;
+}
+
+.choices {
+    margin-top: 4px;
+}
+
+.choice {
+    padding: 8px 14px;
+    margin: 2px 0;
+    border-left-width: 4px;
+    border-left-color: rgba(0, 0, 0, 0);
+}
+
+.choice.marked {
+    border-left-color: rgb(158, 42, 34);
+    background-color: rgb(208, 194, 164);
+}
+
+.choice-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.choice-words {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 25px;
+    white-space: normal;
+    color: rgb(42, 36, 30);
+}
+
+.choice-hold {
+    font-size: 18px;
+    margin-left: 16px;
+    color: rgb(158, 42, 34);
+}
+
+.choice-track {
+    height: 4px;
+    margin-top: 5px;
+    background-color: rgb(196, 182, 154);
+}
+
+.choice-bar {
+    width: 0;
+    height: 4px;
+    background-color: rgb(158, 42, 34);
+}
+
+/* The lines of this scene, to read again */
+.past {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    padding: 60px 0;
+    background-color: rgba(12, 10, 9, 0.88);
+}
+
+.past-lines {
+    width: 1000px;
+    flex-grow: 1;
+}
+
+.past-line {
+    font-size: 25px;
+    white-space: normal;
+    margin-bottom: 12px;
+    color: rgb(214, 202, 178);
+}
+
+.past-answer {
+    color: rgb(222, 132, 106);
+}

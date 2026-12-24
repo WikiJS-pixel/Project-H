@@ -1,0 +1,88 @@
+/* The code sets left and top to the point above the spot. The mark hangs over that point. */
+.prompt {
+    position: absolute;
+    align-items: center;
+    translate: -50% -100%;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.12s;
+}
+
+.prompt.open {
+    opacity: 1;
+}
+
+.prompt-card {
+    align-items: center;
+    padding: 8px 16px;
+    border-radius: 4px;
+    background-color: rgb(226, 214, 190);
+}
+
+.prompt-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.prompt-name {
+    font-size: 26px;
+    color: rgb(42, 36, 30);
+}
+
+.prompt-main {
+    align-self: stretch;
+    align-items: center;
+}
+
+.prompt-note {
+    font-size: 18px;
+    color: rgb(110, 98, 80);
+}
+
+.prompt-point {
+    width: 2px;
+    height: 16px;
+    background-color: rgb(226, 214, 190);
+}
+
+/* A small pocket watch: this takes the rest of the time */
+.prompt-watch {
+    width: 26px;
+    height: 26px;
+    margin-right: 10px;
+    border-width: 2px;
+    border-color: rgb(158, 42, 34);
+    border-radius: 13px;
+}
+
+.prompt-hand-long {
+    position: absolute;
+    left: 10px;
+    top: 3px;
+    width: 2px;
+    height: 9px;
+    background-color: rgb(158, 42, 34);
+}
+
+.prompt-hand-short {
+    position: absolute;
+    left: 10px;
+    top: 11px;
+    width: 7px;
+    height: 2px;
+    background-color: rgb(158, 42, 34);
+}
+
+.prompt-track {
+    align-self: stretch;
+    height: 4px;
+    margin-top: 6px;
+    margin-bottom: 2px;
+    background-color: rgb(196, 182, 154);
+}
+
+.prompt-bar {
+    width: 0;
+    height: 4px;
+    background-color: rgb(158, 42, 34);
+}

@@ -11,7 +11,7 @@ namespace Game.Check
 {
     /// <summary>
     /// The text command for writers.
-    ///   text                 adds missing #id: tags, copies the drafted text into story.csv, adds empty rows, drafts ru_plain
+    ///   text                 adds missing #id: tags, copies the drafted text into story.csv, adds empty rows
     ///   text list            lists every text that is missing or not approved
     ///   text approve ID...   approves texts that are written in both languages. An ID ending in * means all that start so
     /// </summary>
@@ -56,9 +56,7 @@ namespace Game.Check
                 row = (row ?? TextRow.Empty(t.Id)) with { By = t.Speaker ?? "" };
                 if (t.Draft == "ru" && row.Ru != t.Text)
                 {
-                    // A modern spelling that was drafted from the old text is drafted again.
-                    var draftedPlain = row.RuPlain == TextTable.PlainSpelling(row.Ru);
-                    row = row with { Ru = t.Text, RuPlain = draftedPlain ? "" : row.RuPlain };
+                    row = row with { Ru = t.Text };
                     if (!isNew) changed++;
                 }
                 if (t.Draft == "en" && row.En != t.Text)
@@ -76,18 +74,6 @@ namespace Game.Check
             var file = WithRows(tables["file.csv"], TextFiles.FileIds(campaigns[0]), out var fileAdded);
             var ui = WithRows(tables["ui.csv"], TextFiles.UiIds(campaigns), out var uiAdded);
 
-            // 4. Modern spelling
-            var plain = 0;
-            List<TextRow> Plain(List<TextRow> rows) => rows.Select(r =>
-            {
-                if (r.Ru.Length == 0 || r.RuPlain.Length > 0 || TextTable.PlainSpelling(r.Ru) == r.Ru) return r;
-                plain++;
-                return r with { RuPlain = TextTable.PlainSpelling(r.Ru) };
-            }).ToList();
-            story = Plain(story);
-            file = Plain(file);
-            ui = Plain(ui);
-
             TextFiles.Write("story.csv", story);
             TextFiles.Write("file.csv", file);
             TextFiles.Write("ui.csv", ui);
@@ -95,7 +81,6 @@ namespace Game.Check
             Console.WriteLine($"story.csv: {added} lines added, {changed} changed.");
             if (old.Count > 0) Console.WriteLine($"story.csv: {old.Count} lines are no longer in any Ink file. They are kept at the end. Delete them by hand if they were never released.");
             Console.WriteLine($"file.csv: {fileAdded} rows added. ui.csv: {uiAdded} rows added.");
-            if (plain > 0) Console.WriteLine($"ru_plain: {plain} lines drafted in modern spelling. A person should check them.");
             return TextFiles.Check(campaigns, InkFiles.Scan(campaigns, InkFiles.Included(InkFiles.Root)), false);
         }
 
@@ -209,7 +194,7 @@ namespace Game.Check
                     if (!Matches(r.Id) || r.IsApproved) return r;
                     if (r.Ru.Length == 0 || r.En.Length == 0) { skipped++; Console.WriteLine(r.Id + ": not approved, because it is not written in both languages"); return r; }
                     approved++;
-                    return r with { Approved = TextTable.Fingerprint(r.Ru, r.RuPlain, r.En) };
+                    return r with { Approved = TextTable.Fingerprint(r.Ru, r.En) };
                 }).ToList();
                 TextFiles.Write(table.Key, rows);
             }

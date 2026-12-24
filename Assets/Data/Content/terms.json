@@ -1,4 +1,19 @@
 [
-  { "id": "cheka", "day": "whitewash" },
-  { "id": "headquarters", "day": "children" }
+  {"id": "zlokazov", "day": "arrival"},
+  {"id": "avdeev", "day": "arrival"},
+  {"id": "cheka", "day": "whitewash"},
+  {"id": "commissar", "day": "whitewash"},
+  {"id": "bloody_sunday", "day": "whitewash"},
+  {"id": "headquarters", "day": "children"},
+  {"id": "bezique", "day": "children"},
+  {"id": "pogrom", "day": "children"},
+  {"id": "old_style", "day": "name"},
+  {"id": "convent", "day": "name"},
+  {"id": "lena", "day": "name"},
+  {"id": "american_hotel", "day": "letters"},
+  {"id": "union_rp", "day": "letters"},
+  {"id": "yurovsky", "day": "yurovsky"},
+  {"id": "obednitsa", "day": "service"},
+  {"id": "grand_duke", "day": "yurovsky"},
+  {"id": "sverdlovsk", "day": "demolition"}
 ]

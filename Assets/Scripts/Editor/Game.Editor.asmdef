@@ -1,0 +1,13 @@
+{
+    "name": "Game.Editor",
+    "rootNamespace": "Game.EditorTools",
+    "references": [
+        "Game",
+        "Game.Core",
+        "Game.Story",
+        "Ink"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ]
+}

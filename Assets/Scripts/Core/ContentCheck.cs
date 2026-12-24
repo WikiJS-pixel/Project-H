@@ -7,7 +7,7 @@ namespace Game.Core
     /// <summary>One mistake in the content. Check is its number in section 12 of the data model.</summary>
     public sealed record Problem(string Check, bool IsError, string Text);
 
-    /// <summary>Finds mistakes that the files alone can show: C1, C9, C10, C18 and C19.</summary>
+    /// <summary>Finds mistakes that the files alone can show: C1, C9, C10, C18, C19, C26 and C27.</summary>
     public static class ContentCheck
     {
         /// <param name="knownDays">Days of every campaign. An observation may belong to a day this campaign leaves out.</param>
@@ -19,6 +19,23 @@ namespace Game.Core
             search.Observations();
             search.Days();
             return search.Found;
+        }
+
+        /// <summary>C20: every spot the content names is in the scene of its place. The names come from spots.json, which Unity writes.</summary>
+        public static IReadOnlyList<Problem> Spots(GameContent content, IReadOnlyDictionary<string, IReadOnlyList<string>> built)
+        {
+            var needed = content.Activities.Values.Select(a => (a.Place, a.Spot, Where: "activities.json: '" + a.Id + "'"))
+                .Concat(content.Places.Values.SelectMany(p => p.Exits.Select(e => (Place: p.Id, e.Spot, Where: "places.json: the door from '" + p.Id + "' to '" + e.To + "'"))))
+                .Concat(content.Places.Values.SelectMany(p => p.Exits.Select(e => (Place: e.To, Spot: e.Arrive, Where: "places.json: coming from '" + p.Id + "'"))))
+                .Concat(content.Days.SelectMany(d => d.Phases.Where(p => p.Place != null).Select(p => (p.Place, p.Spot, Where: "the campaign: a part of '" + d.Id + "'"))))
+                .Concat(content.Days.SelectMany(d => d.Phases.SelectMany(p => p.Cast).Select(c => (c.Place, c.Spot, Where: "the campaign: '" + c.Person + "' in '" + d.Id + "'"))));
+            var found = new List<Problem>();
+            foreach (var n in needed.Where(n => n.Place != null && n.Spot != null))
+            {
+                if (!built.TryGetValue(n.Place, out var spots)) found.Add(new Problem("C20", true, n.Where + ": the place '" + n.Place + "' has no scene"));
+                else if (!spots.Contains(n.Spot)) found.Add(new Problem("C20", true, n.Where + ": the scene of '" + n.Place + "' has no spot '" + n.Spot + "'"));
+            }
+            return found.GroupBy(p => p.Text).Select(g => g.First()).ToList();
         }
 
         private sealed class Search
@@ -41,7 +58,6 @@ namespace Game.Core
                 Ids("people.json", _c.People.Keys);
                 Ids("flags.json", _c.Flags.Keys);
                 Ids("decisions.json", _c.Decisions.Keys);
-                Ids("charges.json", _c.Charges.Keys);
                 Ids("observations.json", _c.Observations.Keys);
                 Ids("activities.json", _c.Activities.Keys);
                 Ids("places.json", _c.Places.Keys);
@@ -66,7 +82,8 @@ namespace Game.Core
                     Exists(f, a.Id, "place", a.Place, _c.Places.Keys, "places.json");
                     Filled(f, a.Id, "spot", a.Spot);
                     Filled(f, a.Id, "knot", a.Knot);
-                    foreach (var p in a.With) Exists(f, a.Id, "person", p, _c.People.Keys, "people.json");
+                    foreach (var p in a.With.Concat(a.Maybe)) Exists(f, a.Id, "person", p, _c.People.Keys, "people.json");
+                    foreach (var p in a.With.Intersect(a.Maybe)) Error("C26", f + ": '" + a.Id + "' has '" + p + "' both in with and in maybe");
                     NeedsExist(f, a.Id, a.Needs);
                     if (a.Main && a.Repeats) Error("C1", f + ": '" + a.Id + "' cannot be both main and repeats");
                 }
@@ -97,21 +114,19 @@ namespace Game.Core
                 }
             }
 
-            // C9: the rules that protect the investigator's question.
+            // C9: every entry must be about somebody, or nobody could be harmed or remembered by it.
             public void Observations()
             {
                 const string f = "observations.json";
                 foreach (var o in _c.Observations.Values)
                 {
                     Exists(f, o.Id, "day", o.Day, _days, "any campaign");
-                    if (o.Charge != null) Exists(f, o.Id, "charge", o.Charge, _c.Charges.Keys, "charges.json");
                     if (o.About == null || o.About.Count == 0) { Error("C9", f + ": '" + o.Id + "' is about nobody"); continue; }
+                    if (o.Weight < 1) Error("C9", f + ": '" + o.Id + "' needs a weight of at least 1");
                     if (o.About.Count > 2) Error("C9", f + ": '" + o.Id + "' is about more than two people");
 
                     foreach (var p in o.About)
-                        if (Exists(f, o.Id, "person", p, _c.People.Keys, "people.json") && o.Charge != null
-                            && (_c.People[p].Group == PersonGroup.Child || _c.People[p].Group == PersonGroup.Servant))
-                            Error("C9", f + ": '" + o.Id + "' is about '" + p + "' and must not have a charge");
+                        Exists(f, o.Id, "person", p, _c.People.Keys, "people.json");
                 }
             }
 
@@ -120,6 +135,9 @@ namespace Game.Core
             {
                 if (_c.Days.Any(d => d.Phases?.Any(p => p.Kind == PhaseKind.CaseFile) == true) && !_c.Days.Any(d => d.LidinCopies))
                     Error("C10", Campaign + ": Lidin never copies the File, so nothing would survive a fire");
+
+                foreach (var day in _c.Days.Where(d => d.ActsAfter < 1 || d.Weight < 1))
+                    Error("C10", Campaign + ": '" + day.Id + "' needs actsAfter and weight of at least 1");
 
                 foreach (var day in _c.Days)
                 {
@@ -150,6 +168,10 @@ namespace Game.Core
                     Error("C18", where + ": '" + p + "' is open but cannot be reached on foot from '" + phase.Place + "'");
                 foreach (var a in activities.Where(a => !phase.Places.Contains(a.Place)))
                     Error("C19", where + ": '" + a.Id + "' is in '" + a.Place + "', which is not open");
+
+                foreach (var a in activities.Where(a => a.Place != null && _c.Places.ContainsKey(a.Place)))
+                    foreach (var e in (_c.Places[a.Place].Exits ?? Array.Empty<ExitDef>()).Where(e => e.Spot == a.Spot && phase.Places.Contains(e.To)))
+                        Error("C27", where + ": '" + a.Id + "' is on the spot '" + a.Spot + "', which is also the door to '" + e.To + "'. Give the door a spot of its own in places.json");
 
                 foreach (var c in phase.Cast)
                 {

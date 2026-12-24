@@ -33,7 +33,6 @@ namespace Game.App
                 Map<PersonDef>(read, "people.json", x => x.Id),
                 Map<FlagDef>(read, "flags.json", x => x.Id),
                 Map<DecisionDef>(read, "decisions.json", x => x.Id),
-                Map<ChargeDef>(read, "charges.json", x => x.Id),
                 Map<ObservationDef>(read, "observations.json", x => x.Id),
                 Map<ActivityDef>(read, "activities.json", x => x.Id),
                 Map<PlaceDef>(read, "places.json", x => x.Id),

@@ -1,7 +1,30 @@
 {
   "id": "prototype",
   "days": [
-    { "id": "whitewash",
+    { "id": "arrival",
+      "phases": [
+        { "kind": "Scenes", "activities": ["arrival.door"] },
+        { "kind": "Explore", "place": "yard", "spot": "gate",
+          "places": ["guardroom", "upper_floor", "yard"],
+          "activities": ["arrival.luggage", "arrival.gate"],
+          "cast": [
+            { "person": "demidova", "place": "upper_floor", "spot": "stairs" },
+            { "person": "senka", "place": "upper_floor", "spot": "stairs" },
+            { "person": "avdeev", "place": "yard", "spot": "gate" } ] },
+        { "kind": "Explore", "place": "street", "spot": "house_gate",
+          "places": ["street", "home"],
+          "activities": ["arrival.mother", "arrival.crowd"],
+          "cast": [
+            { "person": "darya", "place": "home", "spot": "stove" },
+            { "person": "agafya", "place": "street", "spot": "crowd" } ] },
+        { "kind": "Explore", "place": "guardroom", "spot": "back_door",
+          "places": ["guardroom"],
+          "activities": ["arrival.senka", "arrival.matvei"],
+          "cast": [
+            { "person": "senka", "place": "guardroom", "spot": "far_table" },
+            { "person": "matvei", "place": "guardroom", "spot": "near_table" } ] },
+        { "kind": "Scenes", "activities": ["arrival.line"] } ] },
+    { "id": "whitewash", "actsAfter": 2,
       "phases": [
         { "kind": "Scenes", "activities": ["whitewash.file"] },
         { "kind": "Explore", "place": "guardroom", "spot": "table",
@@ -15,8 +38,14 @@
         { "kind": "Explore", "place": "street", "spot": "house_gate",
           "places": ["street", "home", "agafya_room"],
           "activities": ["whitewash.mother", "whitewash.agafya"] },
+        { "kind": "Explore", "place": "guardroom", "spot": "back_door",
+          "places": ["guardroom"],
+          "activities": ["whitewash.letter", "whitewash.workers"],
+          "cast": [
+            { "person": "senka", "place": "guardroom", "spot": "far_table" },
+            { "person": "fyodor", "place": "guardroom", "spot": "stove" } ] },
         { "kind": "CaseFile" } ] },
-    { "id": "children", "lidinCopies": true,
+    { "id": "children", "actsAfter": 2,
       "phases": [
         { "kind": "Scenes", "activities": ["children.arrival"] },
         { "kind": "Explore", "place": "upper_floor", "spot": "stairs",
@@ -33,7 +62,114 @@
           "places": ["guardroom"],
           "activities": ["children.matvei", "children.senka"] },
         { "kind": "CaseFile" } ] },
+    { "id": "name",
+      "phases": [
+        { "kind": "Scenes", "activities": ["name.nuns"] },
+        { "kind": "Explore", "place": "guardroom", "spot": "table",
+          "places": ["guardroom", "upper_floor", "yard"],
+          "activities": ["name.birthday", "name.laundry", "name.olga"],
+          "cast": [
+            { "person": "anastasia", "place": "upper_floor", "spot": "dining_table" },
+            { "person": "olga", "place": "upper_floor", "spot": "window", "pose": "reading" },
+            { "person": "kharitonov", "place": "upper_floor", "spot": "corridor" },
+            { "person": "demidova", "place": "yard", "spot": "washtub", "pose": "washing" } ] },
+        { "kind": "Scenes", "activities": ["name.nicholas"] },
+        { "kind": "Explore", "place": "street", "spot": "house_gate",
+          "places": ["street", "convent", "home"],
+          "activities": ["name.varvara", "name.widow", "name.mother"],
+          "cast": [
+            { "person": "varvara", "place": "convent", "spot": "gate", "pose": "sweeping" },
+            { "person": "evdokia", "place": "street", "spot": "pump" },
+            { "person": "darya", "place": "home", "spot": "stove" } ] },
+        { "kind": "Explore", "place": "guardroom", "spot": "back_door",
+          "places": ["guardroom"],
+          "activities": ["name.senka", "name.matvei"],
+          "cast": [
+            { "person": "senka", "place": "guardroom", "spot": "far_table" },
+            { "person": "matvei", "place": "guardroom", "spot": "near_table" } ] },
+        { "kind": "CaseFile" } ] },
+    { "id": "letters", "lidinCopies": true,
+      "phases": [
+        { "kind": "Scenes", "activities": ["letters.translation"] },
+        { "kind": "Explore", "place": "upper_floor", "spot": "stairs",
+          "places": ["guardroom", "upper_floor", "yard"],
+          "activities": ["letters.botkin", "letters.trupp"],
+          "cast": [
+            { "person": "botkin", "place": "upper_floor", "spot": "botkin_door" },
+            { "person": "trupp", "place": "upper_floor", "spot": "lamp_window", "pose": "cleaning" } ] },
+        { "kind": "Explore", "place": "street", "spot": "house_gate",
+          "places": ["street", "agafya_room", "home"],
+          "activities": ["letters.agafya", "letters.market", "letters.mother"],
+          "cast": [
+            { "person": "agafya", "place": "agafya_room", "spot": "photographs" },
+            { "person": "leib", "place": "street", "spot": "market" },
+            { "person": "darya", "place": "home", "spot": "stove", "pose": "sewing" } ] },
+        { "kind": "Scenes", "activities": ["letters.vigil"] },
+        { "kind": "CaseFile" } ] },
+    { "id": "yurovsky", "weight": 2,
+      "phases": [
+        { "kind": "Scenes", "activities": ["yurovsky.list", "yurovsky.commandant"] },
+        { "kind": "Explore", "place": "fence", "spot": "corner",
+          "places": ["fence"],
+          "activities": ["yurovsky.yard_gap", "yurovsky.kitchen_gap", "yurovsky.tatiana"],
+          "cast": [
+            { "person": "tatiana", "place": "fence", "spot": "window_view" } ] },
+        { "kind": "Explore", "place": "street", "spot": "fence_corner",
+          "places": ["street", "leib_shop", "home"],
+          "activities": ["yurovsky.leib", "yurovsky.nyura"],
+          "cast": [
+            { "person": "leib", "place": "leib_shop", "spot": "counter" },
+            { "person": "nyura", "place": "home", "spot": "stove" },
+            { "person": "darya", "place": "home", "spot": "window" } ] },
+        { "kind": "Scenes", "activities": ["yurovsky.search"] },
+        { "kind": "Explore", "place": "popov_house", "spot": "door",
+          "places": ["popov_house"],
+          "activities": ["yurovsky.matvei", "yurovsky.workers"],
+          "cast": [
+            { "person": "matvei", "place": "popov_house", "spot": "bunks" },
+            { "person": "fyodor", "place": "popov_house", "spot": "window" } ] },
+        { "kind": "CaseFile" } ] },
+    { "id": "service", "weight": 2,
+      "phases": [
+        { "kind": "Scenes", "activities": ["service.post"] },
+        { "kind": "Explore", "place": "fence", "spot": "corner",
+          "places": ["fence"],
+          "activities": ["service.wall", "service.kitchen"],
+          "cast": [
+            { "person": "matvei", "place": "fence", "spot": "wicket", "needs": { "notFlags": ["matvei_gone"] } } ] },
+        { "kind": "Scenes", "activities": ["service.prayer"] },
+        { "kind": "Explore", "place": "street", "spot": "fence_corner",
+          "places": ["street", "convent", "home"],
+          "activities": ["service.varvara", "service.mother"],
+          "cast": [
+            { "person": "varvara", "place": "convent", "spot": "gate", "needs": { "notFlags": ["nuns_banned"] } },
+            { "person": "darya", "place": "home", "spot": "window", "needs": { "notFlags": ["mother_taken"] } },
+            { "person": "agafya", "place": "home", "spot": "door", "needs": { "flags": ["mother_taken"] } } ] },
+        { "kind": "Scenes", "activities": ["service.lidin"] },
+        { "kind": "CaseFile" } ] },
+    { "id": "watch",
+      "phases": [
+        { "kind": "Explore", "place": "popov_house", "spot": "bunk",
+          "places": ["popov_house", "street", "home"],
+          "activities": ["watch.revolvers", "watch.boy", "watch.mother"],
+          "cast": [
+            { "person": "matvei", "place": "popov_house", "spot": "bunks", "needs": { "notFlags": ["matvei_gone"] } },
+            { "person": "fyodor", "place": "popov_house", "spot": "bunks" },
+            { "person": "sednev", "place": "popov_house", "spot": "window" },
+            { "person": "darya", "place": "home", "spot": "stove", "needs": { "notFlags": ["mother_taken"] } },
+            { "person": "darya", "place": "home", "spot": "stove", "needs": { "flags": ["mother_freed"] } } ] },
+        { "kind": "Scenes", "activities": ["watch.file", "watch.night"] } ] },
     { "id": "interrogation",
-      "phases": [ { "kind": "Scenes", "activities": ["interrogation.table"] } ] }
+      "phases": [
+        { "kind": "Scenes", "activities": ["interrogation.table"] } ] },
+    { "id": "demolition",
+      "phases": [
+        { "kind": "Explore", "place": "street_1977", "spot": "tram_stop",
+          "places": ["street_1977"],
+          "activities": ["demolition.girl", "demolition.operator"],
+          "cast": [
+            { "person": "girl", "place": "street_1977", "spot": "fence" },
+            { "person": "operator", "place": "street_1977", "spot": "excavator" } ] },
+        { "kind": "Scenes", "activities": ["demolition.last"] } ] }
   ]
 }

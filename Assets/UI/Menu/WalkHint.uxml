@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- A stand-in that explains how to walk. Clicks go through it. -->
+    <ui:VisualElement name="walk-hint" class="walk-hint" picking-mode="Ignore">
+        <ui:Label text="#walk.hint" class="walk-text" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,7 +1,7 @@
 # Data model and code contract
 
 **Project:** Not Relevant to the Case / К делу не относится
-**Contract version:** 1 · **Updated:** 20 December 2026
+**Contract version:** 2 · **Updated:** 22 December 2026
 **Language level:** C# 9, .NET Standard 2.1 · **Namespaces:** `Game.Core`, `Game.Story`
 
 Code, Ink scripts, content files and saves all follow this file. If the code and this file disagree, fix one of them in the same commit. Folders and tools are in `architecture.md`. Paths below start from `Assets`.
@@ -79,7 +79,7 @@ namespace Game.Core
     public enum PhaseKind { Scenes, Explore, CaseFile }
 
     public enum PersonGroup { Nicholas, Alexandra, Child, Servant, Other }
-    public enum VoiceStyle { Plain, OldSpelling, NewSpelling, Handwriting }
+    public enum VoiceStyle { Plain, Official, Handwriting }
 
     public sealed record PersonDef(string Id, PersonGroup Group, VoiceStyle Voice, bool Historical);
 
@@ -178,8 +178,9 @@ JSON, camelCase names, enum names exactly as above. One file per kind in `Data/C
 
 ```json
 // people.json
-{ "id": "anastasia", "group": "Child",   "voice": "OldSpelling", "historical": true }
-{ "id": "demidova",  "group": "Servant", "voice": "OldSpelling", "historical": true }
+{ "id": "anastasia", "group": "Child", "voice": "Plain",       "historical": true }
+{ "id": "lidin",     "group": "Other", "voice": "Official",    "historical": false }
+{ "id": "alexei_gorin", "group": "Other", "voice": "Handwriting", "historical": false }
 
 // charges.json
 { "id": "january" }
@@ -210,11 +211,11 @@ JSON, camelCase names, enum names exactly as above. One file per kind in `Data/C
 
 (Each file is an array. The comments are only for this page.)
 
+`voice` chooses the typeface a person speaks in. The game uses modern Russian spelling only, so type alone tells the voices apart.
+
+One day of `campaign.prototype.json`, which holds all ten:
+
 ```json
-// campaign.prototype.json
-{
-  "id": "prototype",
-  "days": [
     { "id": "whitewash",
       "phases": [
         { "kind": "Scenes", "activities": ["whitewash.file"] },
@@ -222,35 +223,20 @@ JSON, camelCase names, enum names exactly as above. One file per kind in `Data/C
           "places": ["guardroom", "upper_floor", "yard"],
           "activities": ["whitewash.rooms", "whitewash.woodpile", "whitewash.senka", "whitewash.senka_again"],
           "cast": [
-            { "person": "senka", "place": "guardroom", "spot": "bunk" },
-            { "person": "maria", "place": "upper_floor", "spot": "corridor" },
-            { "person": "demidova", "place": "upper_floor", "spot": "linen" },
-            { "person": "nicholas", "place": "yard", "spot": "woodpile", "pose": "sawing" } ] },
+            { "person":  "senka", "place":  "guardroom", "spot":  "bunk" },
+            { "person":  "maria", "place":  "upper_floor", "spot":  "corridor" },
+            { "person":  "demidova", "place":  "upper_floor", "spot":  "linen" },
+            { "person":  "nicholas", "place":  "yard", "spot":  "woodpile", "pose":  "sawing" } ] },
         { "kind": "Explore", "place": "street", "spot": "house_gate",
           "places": ["street", "home", "agafya_room"],
           "activities": ["whitewash.mother", "whitewash.agafya"] },
-        { "kind": "CaseFile" } ] },
-    { "id": "children", "lidinCopies": true,
-      "phases": [
-        { "kind": "Scenes", "activities": ["children.arrival"] },
-        { "kind": "Explore", "place": "upper_floor", "spot": "stairs",
-          "places": ["guardroom", "upper_floor", "yard"],
-          "activities": ["children.cards", "children.nicholas"],
-          "cast": [
-            { "person": "anastasia", "place": "upper_floor", "spot": "dining_table" },
-            { "person": "trupp", "place": "upper_floor", "spot": "corridor" },
-            { "person": "nicholas", "place": "yard", "spot": "bench" } ] },
-        { "kind": "Explore", "place": "street", "spot": "house_gate",
-          "places": ["street", "home", "leib_shop"],
-          "activities": ["children.leib", "children.mother"] },
         { "kind": "Explore", "place": "guardroom", "spot": "back_door",
           "places": ["guardroom"],
-          "activities": ["children.matvei", "children.senka"] },
-        { "kind": "CaseFile" } ] },
-    { "id": "interrogation",
-      "phases": [ { "kind": "Scenes", "activities": ["interrogation.table"] } ] }
-  ]
-}
+          "activities": ["whitewash.letter", "whitewash.workers"],
+          "cast": [
+            { "person":  "senka", "place":  "guardroom", "spot":  "far_table" },
+            { "person":  "fyodor", "place":  "guardroom", "spot":  "stove" } ] },
+        { "kind": "CaseFile" } ] }
 ```
 
 ### Rules for exploration
@@ -608,20 +594,32 @@ There are no dice and no separate system. The scene counts what the player has a
 ```ink
 // Data/Story/Children/Cards.ink
 // draft: ru
+
 === children_cards
-Анастасия тасует колоду, не глядя на руки. #id:children_cards.0010
-Вы играете въ карты, господинъ часовой? #id:children_cards.0020 #by:anastasia
-* [Сесть за стол. #id:children_cards.0030]
+Вечером пост Алексея — у дверей столовой. Семья поужинала и разошлась. За столом осталась одна Анастасия, младшая дочь, с колодой карт. #id:children_cards.0010
+Она раскладывает пасьянс, не глядя на руки, и проигрывает его уже в третий раз. #id:children_cards.0020
+Вы играете в карты, господин часовой? #id:children_cards.0030 #by:anastasia
+Не смотрите так. Мне шестнадцать лет, и мне скучно до смерти. #id:children_cards.0040 #by:anastasia
+{ flag("told_maria_father"):
+    Маша сказала, что у вас умер отец. Я не буду об этом спрашивать. Я хочу только играть. #id:children_cards.0050 #by:anastasia
+}
+* [Сесть за стол. #id:children_cards.0060]
     ~ add_trust("Family", 1)
     ~ observe("children.card_lesson")
-    Одну партию. #id:children_cards.0040 #by:alexei_gorin #go:alexei_gorin@dining_chair #play:cards
-* {seen("whitewash.maria_asks")} [Спросить, играет ли Мария. #id:children_cards.0050]
+    Одну партию. #id:children_cards.0070 #by:alexei_gorin #go:alexei_gorin@dining_chair
+    Она учит его <t=bezique>безику</t> и жульничает, даже не пытаясь это скрыть. #id:children_cards.0080 #play:cards
+    Папа всегда проигрывает. Он думает о другом. #id:children_cards.0090 #by:anastasia
+    Вы тот, кто всё записывает? Тогда запишите, что я выиграла. #id:children_cards.0095 #by:anastasia
+* {seen("whitewash.maria_asks")} [Спросить, почему она не играет с Марией. #id:children_cards.0100]
     ~ observe("children.card_lesson")
-    Машка? Она поддаётся. Съ ней скучно. #id:children_cards.0060 #by:anastasia
-* [Промолчать. #id:children_cards.0070]
+    А с Марией Николаевной вы не играете? #id:children_cards.0110 #by:alexei_gorin
+    Машка поддаётся. С ней скучно. Садитесь же. #id:children_cards.0120 #by:anastasia
+    Он садится. Она раздаёт карты и объясняет правила, слишком быстро, чтобы их можно было запомнить. #id:children_cards.0130 #play:cards
+* [Промолчать. #id:children_cards.0140]
     ~ set_flag("refused_cards")
-    Вы смотрите мимо неё, на дверь. #id:children_cards.0080
-- В коридоре скрипит половица. #id:children_cards.0090 #sfx:floorboard
+    Алексей смотрит мимо неё, на дверь. #id:children_cards.0150
+    Как хотите. Тогда я сыграю за вас, и вы проиграете. #id:children_cards.0160 #by:anastasia
+- В коридоре скрипит половица. Анастасия прячет карты под скатерть, хотя карты ей никто не запрещал. #id:children_cards.0170 #sfx:floorboard
 -> END
 ```
 
@@ -631,46 +629,99 @@ The code says *which* question it is. The writer decides how it sounds and which
 
 ```ink
 // Data/Story/Interrogation/Table.ink
-// draft: en
+// draft: ru
+// День 9, февраль 1919. Откуда у следователя журнал, зависит от решения file в ночь на 17 июля.
+
 === interrogation_table
-He turns the pages with one finger. #id:interrogation_table.0010 #show:reading
+Февраль 1919 года. Белые взяли город в июле, через неделю после того, как в доме стало тихо. С тех пор они арестовывают всех, кто там стоял в карауле. #id:interrogation_table.0010
+Алексея нашли у матери в январе. #id:interrogation_table.0020
+Следователь — штатский, из окружного суда. Свежий воротничок, усталые глаза, а перед ним на столе — караульный журнал. #id:interrogation_table.0030
+{ decision("file"):
+- "hidden":
+    Это нашли у вашей матери под тюфяком, вместе с портретом государя. Журнал Дома особого назначения. Она сказала, что это ваши письма. #id:interrogation_table.0430 #by:investigator
+- "burned":
+    Подлинника нет. Говорят, вы его сожгли. Но ваш комиссар был аккуратный человек: он снимал копии. Это лежало у него в столе. #id:interrogation_table.0440 #by:investigator
+- "named":
+    Ваш комиссар уезжал в спешке. Это лежало у него в столе. Журнал Дома особого назначения. Подписан полностью: Алексей Павлович Горин. #id:interrogation_table.0450 #by:investigator
+    Редкая смелость. Или редкая глупость. #id:interrogation_table.0460 #by:investigator
+- else:
+    Ваш комиссар уезжал в спешке. Это лежало у него в столе. Журнал Дома особого назначения. Говорят, его вёл ваш почерк. #id:interrogation_table.0040 #by:investigator
+}
+Вы знаете, что случилось в том доме в июле. #id:interrogation_table.0050 #by:investigator
+Это знает весь город. В ночь на семнадцатое семью и четырёх их людей свели в подвал и расстреляли. Тел так и не нашли. #id:interrogation_table.0060
+Позвольте, я прочту вам немного. #id:interrogation_table.0070 #by:investigator #show:reading
+Он закрывает книгу, заложив страницу пальцем. #id:interrogation_table.0080
+{ decision("file") != "burned":
+    { decision("last_log"):
+    - "heard":
+        А последняя строка — ваша. «В нижнем этаже стреляли». Из всего караула это записали только вы. #id:interrogation_table.0470 #by:investigator
+    - "truck":
+        Последняя строка: грузовик въехал, грузовик выехал. Вы были точны. Как часовщик. #id:interrogation_table.0480 #by:investigator
+    - "quiet":
+        А последняя строка — «происшествий нет». В ту самую ночь. #id:interrogation_table.0490 #by:investigator
+    }
+}
 { question():
 - "TheChildren":
-    And the children? What did you write about the children? #id:interrogation_table.0020 #by:investigator
+    Журнал поведения арестованных, который вёл аккуратный человек. А дети? Где в нём дети? #id:interrogation_table.0090 #by:investigator
 - "OneChild":
     -> one_child ->
 - "TheServants":
-    Eleven people went down those stairs. You have written about seven. #id:interrogation_table.0030 #by:investigator
+    По той лестнице спустились одиннадцать человек. Четверо из них не были Романовыми. Ваш журнал должен был касаться каждого. #id:interrogation_table.0100 #by:investigator
 - "Everyone":
-    So you saw all of them. When did you understand? #id:interrogation_table.0040 #by:investigator
+    Вы написали о каждом из них. Значит, вы их видели. Когда вы поняли, что будет? #id:interrogation_table.0110 #by:investigator
 }
-* [Turn back through the pages. #id:interrogation_table.0050 #show:pages]
-* [Say nothing. #id:interrogation_table.0060]
-- He waits. #id:interrogation_table.0070
-* [Tell him everything. #id:interrogation_table.0080 #hold]
+* [Перелистать страницы. #id:interrogation_table.0120]
+    Алексей сам листает страницы, одну за другой. #id:interrogation_table.0130 #show:pages
+* [Промолчать. #id:interrogation_table.0140]
+    Следователь долго не нарушает молчания. #id:interrogation_table.0150
+* [Сказать, что это не относилось к делу. #id:interrogation_table.0160]
+    Это к делу не относилось. #id:interrogation_table.0170 #by:alexei_gorin
+    Чьи это слова? Думаю, не ваши. #id:interrogation_table.0180 #by:investigator
+- { wrote("children.card_lesson") == "Explain":
+    Здесь вы пишете, что девочке было скучно и страшно. Это единственная строка в книге, которой я верю вполне. #id:interrogation_table.0190 #by:investigator
+}
+{ wrote("children.card_lesson") == "Accuse":
+    Он ещё раз, медленно, перечитывает строку о картах. #id:interrogation_table.0200
+}
+{ charge("war") == "Stands":
+    Из ваших записей о войне вышло бы обвинение. Я тоже потерял на ней брата. #id:interrogation_table.0210 #by:investigator
+}
+Буду с вами честен, Горин. Мне нужно написать доклад, и те, кто будет его читать, ждут простой истории. #id:interrogation_table.0220 #by:investigator
+Горстка чудовищ, с именами. По возможности не русских. Это люди поймут. #id:interrogation_table.0230 #by:investigator
+Дайте мне это, и сегодня же пойдёте домой к матери. #id:interrogation_table.0240 #by:investigator
+* [Рассказать всё, включая то, что ты записал и что пропустил. #id:interrogation_table.0250 #hold]
     ~ decide("testimony", "truth")
-* [Give him his monsters. #id:interrogation_table.0090 #hold]
+    Всё. Хорошо. Тогда вы у нас погостите. #id:interrogation_table.0260 #by:investigator
+    Он долго пишет и не поднимает глаз. #id:interrogation_table.0270
+* [Дать ему чудовищ, которых он хочет. #id:interrogation_table.0280 #hold]
     ~ decide("testimony", "monsters")
-* [Say it was necessary. #id:interrogation_table.0100 #hold]
+    Благодарю. Это совершенно ясно. #id:interrogation_table.0290 #by:investigator
+    Он просит Алексея продиктовать по буквам фамилию портного и записывает её заглавными. #id:interrogation_table.0300
+* [Сказать, что это было необходимо. #id:interrogation_table.0310 #hold]
     ~ decide("testimony", "justified")
-* [Say you saw nothing. #id:interrogation_table.0110 #hold]
+    Необходимо. #id:interrogation_table.0320 #by:investigator
+    Он кладёт перо. #id:interrogation_table.0330
+    Тогда нам больше не о чем говорить. #id:interrogation_table.0340 #by:investigator
+* [Сказать, что ничего не видел. #id:interrogation_table.0350 #hold]
     ~ decide("testimony", "nothing")
-- He writes it down. #id:interrogation_table.0120
--> END
+    Ничего. Два месяца на посту в том доме, и ничего. #id:interrogation_table.0360 #by:investigator
+    Он закрывает журнал, но не убирает с него руки. #id:interrogation_table.0370
+- -> END
 
-// The writer decides the order. The first child who is missing is asked about.
+// Порядок решает автор. Следователь спрашивает о первом ребёнке, которого нет в журнале.
 = one_child
 {
 - not names("maria"):
-    There is a third daughter. Maria. I do not find her here. #id:interrogation_table.0130 #by:investigator
+    Была третья дочь, Мария. О ней здесь ни слова. #id:interrogation_table.0380 #by:investigator
 - not names("olga"):
-    And the eldest? Olga? #id:interrogation_table.0140 #by:investigator
+    А старшая, Ольга? Ни строчки. #id:interrogation_table.0390 #by:investigator
 - not names("tatiana"):
-    You do not mention Tatiana. #id:interrogation_table.0150 #by:investigator
+    Вы не упоминаете Татьяну. Говорят, она вела всё хозяйство. #id:interrogation_table.0400 #by:investigator
 - not names("anastasia"):
-    The youngest girl, Anastasia. Not one line. #id:interrogation_table.0160 #by:investigator
+    Младшая, Анастасия. Вы её ни разу не видели? #id:interrogation_table.0410 #by:investigator
 - else:
-    The boy had your name. You did not write it. #id:interrogation_table.0170 #by:investigator
+    У мальчика было ваше имя. Вы ни разу его не записали. #id:interrogation_table.0420 #by:investigator
 }
 ->->
 ```
@@ -693,14 +744,13 @@ The game reads only the tables. The tool copies the drafted language from Ink in
 | `id` | Never changes |
 | `by` | Speaker, copied from `#by:` |
 | `note` | For the other writer: tone, who is listening, what is not being said |
-| `ru` | As shown, old spelling included |
-| `ru_plain` | Modern spelling for the accessibility option. The tool drafts it, because old to new is mostly mechanical. A person checks it. Empty means "same as `ru`" |
+| `ru` | As shown. Modern spelling only: a letter of the old orthography (ѣ, і, ѳ, ѵ, a final ъ) is an error |
 | `en` | As shown |
-| `approved` | The first 8 characters of SHA-256 of `ru\|ru_plain\|en` at the moment of approval. `text approve` writes it |
+| `approved` | The first 8 characters of SHA-256 of `ru\|en` at the moment of approval. `text approve` writes it |
 
 ```csv
-id,by,note,ru,ru_plain,en,approved
-children_cards.0020,anastasia,"Teasing, not flirting. She is bored.","Вы играете въ карты, господинъ часовой?","Вы играете в карты, господин часовой?","Do you play cards, Mister Sentry?",c531b727
+id,by,note,ru,en,approved
+children_cards.0030,anastasia,"Teasing, not flirting. She is bored.","Вы играете в карты, господин часовой?","Do you play cards, Mister Sentry?",8c491102
 ```
 
 All three tables have these columns, in this order. The tool writes them in UTF-8 with a byte order mark, so that spreadsheets show the Cyrillic correctly.
@@ -711,9 +761,9 @@ All three tables have these columns, in this order. The tool writes them in UTF-
 
 | ID | ru | en |
 | --- | --- | --- |
-| `file.children.card_lesson.accuse` | Дочь Николая развлекает караул картами. Дисциплина падает. | Nicholas's daughter entertains the sentries with cards. Discipline is slipping. |
+| `file.children.card_lesson.accuse` | Дочь Н. Романова развлекает караул картами. Дисциплина падает. | N. Romanov's daughter entertains the sentries with cards. Discipline is slipping. |
+| `file.children.card_lesson.record` | 20:00. Столовая. А. Романова учила часового карточной игре. | 20:00. Dining room. A. Romanova taught the sentry a card game. |
 | `file.children.card_lesson.explain` | Ей скучно и страшно. Она зовёт играть каждого, кто не отворачивается. | She is bored and frightened. She invites anyone who does not turn away. |
-| `file.children.card_lesson.record` | Анастасия научила меня карточной игре. | Anastasia taught me a card game. |
 
 ### Words to look up
 
@@ -841,8 +891,8 @@ One command-line tool runs all of this without Unity, on every push. An error st
 | C12 | Every save made in C11 loads to exactly the same state | Error |
 | C13 | Each of the four questions can be reached | Error in the full campaign, warning in the prototype |
 | C14 | Lines that no playthrough reached | Warning |
-| C15 | Every text exists and is approved in both languages, and `story.csv` matches the Ink files | Error with `check --release`. Otherwise counted, or a warning |
-| C16 | Every character in the tables exists in its font, including ѣ, і, ѳ, ѵ and their capitals | Error |
+| C15 | Every text exists and is approved in both languages, `story.csv` matches the Ink files, and no Russian text uses the old spelling | Old spelling is always an error. Missing or unapproved text is an error with `check --release`; otherwise it is counted |
+| C16 | Every character in the tables exists in its font, including ё and the typographic quotes and dashes | Error |
 | C17 | No ID has disappeared since the last release | Error |
 
 | C18 | Every door has a matching door back. Every open place can be reached on foot from the start of its phase | Error |
@@ -895,6 +945,7 @@ Text that does not fit its box can only be seen in Unity. The Editor test opens 
 | Trust in the "Commandant" | Trust in Lidin | The commandant changes on 4 July, and the number would pass from Avdeev to Yurovsky |
 | `IsExternalInit` is internal | Public | Records in any other assembly did not compile with the internal one |
 | "Stale" translations are marked by status | Approval is a fingerprint of the text | Nothing in the first version could detect the change |
+| Old spelling for some voices, with a modern `ru_plain` column for accessibility | Modern spelling everywhere, one Russian column | Decided in December 2026, for readability. The check now refuses old letters |
 | The prototype offers cards *or* the woodpile | Nicholas and Anastasia are still a choice, over two evenings | The GDD said both, the campaign file said one |
 | `LocationDef` names a Unity scene | `PlaceDef` has doors, and its ID is the scene's name | The player walks between places |
 | `PickOne` phases | `Explore` phases with main and free activities | Exploration in the style of *Pentiment* |

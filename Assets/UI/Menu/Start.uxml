@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="start" class="start">
+        <ui:Label text="#game.title" class="start-title" />
+        <ui:Button name="resume" text="#start.resume" class="start-button" />
+        <ui:Button name="new-game" text="#start.new_game" class="start-button" />
+        <!-- Each language is named in itself, so these two are never translated. -->
+        <ui:VisualElement class="start-languages">
+            <ui:Button name="ru" text="Русский" />
+            <ui:Button name="en" text="English" />
+        </ui:VisualElement>
+        <ui:Label name="developer-hint" text="#start.developer" class="start-hint" />
+    </ui:VisualElement>
+</ui:UXML>

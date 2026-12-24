@@ -1,7 +1,7 @@
 # Build plan
 
 **Project:** Not Relevant to the Case / К делу не относится
-**Updated:** 20 December 2026
+**Updated:** 22 December 2026
 **Built from:** `architecture.md` (short: **A**) and `data-model.md` (short: **D**). "D7" means section 7 of the data model. "C7" is a check from D12.
 
 Follow the steps in order. Each one ends with something you can run. Do not start a step until the one before it is done, because later steps assume that earlier ones work.
@@ -12,14 +12,24 @@ Follow the steps in order. Each one ends with something you can run. Do not star
 | --- | --- | --- | --- |
 | 1. Setup | 1–2 | A clean project where rules can be tested without Unity | Both programs build |
 | 2. The game without Unity | 3–8 | Rules, scenes, checks, and a version you can play in a terminal | `check` passes |
-| 3. Paper test | 9–10 | Two evenings and the interrogation, as text, in both languages | **The question lands** |
+| 3. Paper test | 9–10 | All ten days as text, in Russian | **The question lands** |
 | 4. Walkable prototype | 11–20 | The same story in Unity with grey places and full exploration | **People explore without being told to, and hesitate over the File** |
 | 5. One finished day | 21–23 | Day 3 with final art, movement and sound | **You would show it to a stranger** |
-| 6. Full story as text | 24–28 | All ten days playable in the terminal | A historian has read it |
+| 6. Full story as text | 24–28 | All ten days playable in the terminal. Steps 24–26 are done; 27 and 28 remain | A historian has read it |
 | 7. Full production | 29–31 | The whole game in Unity | Plays from start to end |
 | 8. Release | 32–34 | Both languages, tested | All checks pass at release level |
 
 **Commit at checkpoints,** not after every step: steps 2, 5, 8, 9, 14, 17, 20, 23, then after each finished day.
+
+### Where we are (22 December 2026)
+
+| Done | Notes |
+| --- | --- |
+| Steps 1–8 | 355 tests, `check` passes |
+| Step 9, and steps 24–26 with it | The writer wrote all ten days in Russian. The campaign is still called `prototype` but holds all ten days, 65 scenes and 48 observations. `check` passes with no errors and no warnings |
+| Old spelling removed | Modern spelling only. `ru_plain` and `--plain` are gone; C15 refuses old letters. Data contract version 2 |
+
+**Next:** step 10 on the whole game, in Russian. In parallel: step 27 (translation into English) and step 28 (outside readers). Then stage 4.
 
 Two ideas hold the order together:
 
@@ -160,7 +170,7 @@ Test every cell of the first table in D7, all four questions, the three strength
 
 1. **Random players.** 2,000 per campaign. Half are *hurried* and walk straight to a main activity, half are *curious* and wander first. Each fills the File in one of three ways: at random, about the people nobody has written about yet, or for the charges. Every save made on the way is loaded again. This gives C7, C8, C11 to C14 and C23.
 2. **`play`.** Shows the place, the people in it, the doors and what can be done, as numbered lines. Then the dialogue, then the File. `--save NAME` keeps a save in `Saves/NAME.json`, and running it again continues from there.
-3. **`text`.** Adds missing `#id:` tags, fills `story.csv` from Ink, adds empty rows to `file.csv` and `ui.csv`, drafts `ru_plain`. `text list` lists what is missing or not approved (C15), and `text approve` approves lines.
+3. **`text`.** Adds missing `#id:` tags, fills `story.csv` from Ink, adds empty rows to `file.csv` and `ui.csv`. `text list` lists what is missing or not approved (C15), and `text approve` approves lines.
 4. C20 needs `spots.json`, which does not exist yet. Switch it on in step 14.
 
 **Done when** you can play a tiny campaign from start to end in the terminal, and GitHub shows a green mark.
@@ -170,6 +180,8 @@ Test every cell of the first table in D7, all four questions, the three strength
 ## Stage 3. Paper test
 
 ### Step 9. Write the prototype
+
+**Done in December 2026, and more:** the writer wrote all ten days (see step 25), in Russian, as the source text. The plan below is kept as it was.
 
 **From:** D4, D8, D9, and section 9 of the GDD
 
@@ -199,7 +211,7 @@ Then:
 
 ### Step 10. Run the paper test
 
-Five testers per language, each with `play prototype --lang ru --save NAME` or `--lang en`. Say only that it is an unfinished game with text. Watch, and ask nothing until the end. Keep every tester's file from `Saves`, because it contains their whole File.
+Five testers, in Russian, each with `play --save NAME`. The whole game is written, so test all ten days; a tester who stops after Day 3 still tells you about the first Monday and the first evenings. English testers wait for step 27. Say only that it is an unfinished game with text. Watch, and ask nothing until the end. Keep every tester's file from `Saves`, because it contains their whole File.
 
 | What you see | What to do |
 | --- | --- |
@@ -210,7 +222,7 @@ Five testers per language, each with `play prototype --lang ru --save NAME` or `
 | "You never told me" | Lidin did not explain the File clearly. Rewrite that scene |
 | They skim the File's sentences | The three framings sound too similar |
 
-**Gate.** Do not open stage 4 until the question lands in both languages. Everything after this is expensive to change.
+**Gate.** Do not open stage 4 until the question lands. Everything after this is expensive to change.
 
 ---
 
@@ -224,7 +236,7 @@ Everything here is grey boxes, plain figures and a system font. No final art.
 
 1. `Game.unity` with `App`, a camera and one UI Toolkit document per layer: world marks, dialogue, full screens, menu.
 2. `GameData` links `Main.ink`, the JSON files and the CSV tables. `App` loads them and creates the `Session`.
-3. Use `TextTable` from step 8 for Russian, plain Russian and English. Changing the language raises an event, and everything on screen asks for its text again.
+3. Use `TextTable` from step 8 for Russian and English. Changing the language raises an event, and everything on screen asks for its text again.
 4. A hidden developer panel: day, phase, place, flags, trust, record, jump to any day. It is the only place where hidden numbers may be shown.
 
 **Done when** pressing Play shows "person.anastasia" in either language, and broken content shows a readable error instead of starting.
@@ -367,10 +379,10 @@ Make `children` (Day 3) look and sound final. It shows what the whole game will 
 
 **From:** A7, A9, D4 (`VoiceStyle`)
 
-1. Choose the four voices: old spelling, new spelling, handwriting, plain. Run C16 on each font before buying or committing to it.
-2. English needs the same contrast from typefaces alone.
+1. Choose a typeface for each voice in `people.json`: `Plain`, `Official` and `Handwriting`, and a `Court` voice for the family, Botkin and the servants if you take that decision (GDD section 11). The old spelling used to mark the old world; now type alone must. Run C16 on each font before buying or committing to it.
+2. Both languages get the same typefaces where they have the letters, and matching ones where they do not.
 3. Build the three USS themes: icon, lubok, poster. Mix them by day.
-4. Options: text size, a plain font, modern Russian spelling, "press twice".
+4. Options: text size, a plain font, "press twice".
 
 **Done when** a reader can tell who is speaking from the letters alone, in both languages.
 
@@ -390,11 +402,15 @@ Write and play everything in the terminal first. Day 3 tells you how long scenes
 
 ### Step 24. The skeleton
 
+**Done** by the writer, inside `campaign.prototype.json`. Rename it to `campaign.full.json` when stage 4 needs a short campaign again.
+
 **From:** D4. **Make:** `campaign.full.json`, all places, people and activities, with one-line placeholder scenes
 
 `check` runs on the whole game from now on. C7, C8, C13 and C23 show at once where a day offers too little, a person cannot be written about, or a charge cannot be proved.
 
 ### Step 25. Write the days
+
+**Done.** The writer followed this table. Differences: Day 2 gained a meal (Senka's letter, or Fyodor on the Lena); Senka is arrested on Day 6, so Matvei takes his post on Day 7; Lidin's first Monday is on Day 3.
 
 The table is a proposal for the content. Names in `code` are observations. Every evening needs at least two observations that come from scenes nobody can miss, so that a hurried player still has more than three (C7).
 
@@ -437,6 +453,8 @@ Write the days in this order: **2 and 3** (extend the prototype), **4, 5, 7, 8**
 
 ### Step 26. The interrogation and the endings
 
+**Done,** with the 1977 sentences following from the testimony. Two points from the GDD's list remain open: whether the Monster ending shows Leib's arrest clearly enough, and whether his mother learns the truth in every branch.
+
 1. Extend the prototype's scene. Parts, in order: how the File came here (its four fates), the reading, the question, the log, the offer of a simple story, the testimony.
 2. For each testimony, write what contradicts it, using `wrote()`, `names()`, `charge()` and `decision()`.
 3. Write the four endings, then the 1977 sentences.
@@ -446,7 +464,7 @@ Write the days in this order: **2 and 3** (extend the prototype), **4, 5, 7, 8**
 
 ### Step 27. Both languages to the end
 
-`text` must list no missing lines. Two people read each File entry together, one per language, and confirm that they state the same fact with the same framing.
+Russian is the source. About 1,080 lines need English: 1,002 have none, and 77 have an English draft made before the writer rewrote the Russian. Translate scene by scene with the `note` column, then play each day with `play --lang en`. `text` must list no missing lines. Two people read each File entry together, one per language, and confirm that they state the same fact with the same framing.
 
 ### Step 28. Outside readers
 
@@ -504,7 +522,7 @@ Finish days completely, one at a time, in story order. For each day:
 | Every screen with the longest line of each language | The Unity test from A8 |
 | Saves from every earlier public build | Keep one save per day from each build and load them all |
 | Mouse only, keyboard only, gamepad only | One full playthrough each |
-| Largest text, plain font, modern spelling, "press twice" | One full playthrough with all of them on |
+| Largest text, plain font, "press twice" | One full playthrough with all of them on |
 | People who know the history, and people who do not | Watch them, as in step 10 |
 
 ### Step 33. Menu, options and opening notes

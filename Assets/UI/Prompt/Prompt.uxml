@@ -1,0 +1,24 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Prompt.uss" />
+    <!-- One mark over a spot. The code fills in the name, and shows or hides the parts for a main activity. -->
+    <ui:VisualElement name="prompt" class="prompt" picking-mode="Ignore">
+        <ui:VisualElement class="prompt-card" picking-mode="Ignore">
+            <ui:VisualElement class="prompt-row" picking-mode="Ignore">
+                <ui:VisualElement name="watch" class="prompt-watch" picking-mode="Ignore">
+                    <ui:VisualElement class="prompt-hand-long" picking-mode="Ignore" />
+                    <ui:VisualElement class="prompt-hand-short" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="name" class="prompt-name" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="main" class="prompt-main" picking-mode="Ignore">
+                <ui:Label text="#prompt.takes_time" class="prompt-note" picking-mode="Ignore" />
+                <ui:VisualElement class="prompt-track" picking-mode="Ignore">
+                    <ui:VisualElement name="bar" class="prompt-bar" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="hold" text="#prompt.hold" class="prompt-note" picking-mode="Ignore" />
+                <ui:Label name="twice" text="#prompt.twice" class="prompt-note" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="prompt-point" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

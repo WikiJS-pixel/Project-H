@@ -1,7 +1,7 @@
 # Architecture
 
 **Project:** Not Relevant to the Case / К делу не относится
-**Updated:** 20 December 2026 · **Companion files:** `gdd.en.md`, `data-model.md`, `build-plan.md`
+**Updated:** 22 December 2026 · **Companion files:** `gdd.en.md`, `data-model.md`, `build-plan.md`
 
 ## 1. The idea
 
@@ -192,12 +192,12 @@ Files go to `Application.persistentDataPath`. They are written in the background
 
 ## 7. Text
 
-**Decision: our own tables, not Unity's Localization package.** We need three columns that follow each other (Russian, modern-spelling Russian, English), approval that expires, and tables that the check tool can read without Unity. What remains is a dictionary lookup.
+**Decision: our own tables, not Unity's Localization package.** We need two languages in one row (Russian, the source, and English), approval that expires, and tables that the check tool can read without Unity. What remains is a dictionary lookup.
 
 ```text
- Ink scene (drafted in ru or en) ──► tool ──► story.csv ──► game
+ Ink scene (drafted in ru)       ──► tool ──► story.csv ──► game
                                                  ▲
-                     the other language ─────────┘
+                     English, from the translator ┘
 ```
 
 - `TextTable.Get(id)` returns the string. In development a missing one shows its ID.
@@ -214,7 +214,7 @@ Files go to `Application.persistentDataPath`. They are written in the background
 | --- | --- | --- |
 | `check` | Runs C1 to C23 from `data-model.md`. With `--release`, unfinished text is an error | Everyone before a commit, GitHub on every push |
 | `play prototype --lang ru --save NAME` | Plays the game as text in the terminal, with numbered choices. The save goes to `Saves/NAME.json` | Writers, and the paper test |
-| `text` | Adds missing `#id:` tags, updates `story.csv`, adds empty rows to `file.csv` and `ui.csv`, drafts `ru_plain` | Writers |
+| `text` | Adds missing `#id:` tags, updates `story.csv`, adds empty rows to `file.csv` and `ui.csv` | Writers |
 | `text list`, `text approve ID...` | Lists texts that are missing or not approved. Approves lines written in both languages | Writers, the editor |
 
 `play` is the paper test. The first step of the GDD needs no Unity work at all.

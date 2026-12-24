@@ -1,0 +1,24 @@
+.day-card {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.day-card-date {
+    font-size: 44px;
+    color: rgb(226, 214, 190);
+}
+
+/* The black between two places */
+.curtain {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgb(12, 10, 9);
+}

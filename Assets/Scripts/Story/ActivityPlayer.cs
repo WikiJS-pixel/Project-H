@@ -100,7 +100,9 @@ namespace Game.Story
             Query("question", a => Record().Question.ToString());
             Query("names", a => Record().Names(Text(a[0])));
             Query("wrote", a => Record().Wrote(Text(a[0]))?.ToString() ?? "");
-            Query("charge", a => Record().Strength(Text(a[0])).ToString());
+            Query("marked", a => Reader.Marked(_session.State, Text(a[0]), _session.Content));
+            Query("empty_pages", a => Reader.EmptyPages(_session.State));
+            Query("suspicion", a => (int)Reader.Of(_session.State, _session.Content));
 
             Command("set_flag", a => new SetFlag(Text(a[0])));
             Command("add_trust", a => new AddTrust(Group(a[0]), (int)a[1]));

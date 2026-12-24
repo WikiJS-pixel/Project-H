@@ -8,7 +8,7 @@ namespace Game.Check
     {
         private const string Usage = @"Commands:
   check [--release]                              tests, content, scripts, playthroughs and text
-  play [campaign] [--lang ru|en] [--plain] [--save NAME]   play as text. The save goes to Saves/NAME.json
+  play [campaign] [--lang ru|en] [--save NAME] play as text. The save goes to Saves/NAME.json
   text                                           add missing ids, update the text tables
   text list                                      list texts that are missing or not approved
   text approve ID...                             approve texts written in both languages";
@@ -37,6 +37,8 @@ namespace Game.Check
             InkScanTests.Run();
             PlayerTests.Run();
             TextTests.Run();
+            ShellTests.Run();
+            WalkTests.Run();
             Console.WriteLine($"{Test.Passed} tests passed, {Test.Failed} failed.");
 
             // Each part needs the one before it.
@@ -44,12 +46,14 @@ namespace Game.Check
             var errors = ContentFiles.Check(out var campaigns);
             if (errors > 0) return Finish(release);
             errors = InkFiles.Check(campaigns, out var story, out var scan);
+            if (scan != null) ContentFiles.CheckWalks(scan);
             if (story != null && errors == 0)
             {
                 if (SceneWalk.Run(campaigns, story, reached) == 0 && Playthroughs.Run(campaigns, story, reached) == 0)
                     foreach (var t in scan.Texts.Where(t => !reached.Contains(t.Id)))
                         Report.Warning("C14", t.File + ": '" + t.Id + "' was never reached");
             }
+            if (story != null && errors == 0) ShellTests.RunOnTheGame(campaigns, story);
             if (scan != null) TextFiles.Check(campaigns, scan, release);
             return Finish(release);
         }

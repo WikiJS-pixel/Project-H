@@ -8,18 +8,23 @@ using Game.Story;
 namespace Game.Check
 {
     /// <summary>
-    /// Plays each campaign thousands of times with random players: C7, C8, C11 to C13 and C23.
+    /// Plays each campaign thousands of times with random players: C7, C8, C11 to C13, C23 to C25.
     /// Every save made on the way is loaded again and must lead to exactly the same state.
     /// </summary>
     internal static class Playthroughs
     {
-        public const int PerCampaign = 2000;
+        public const int PerCampaign = 3000;
 
         /// <summary>Hurried players walk straight to a main activity. Curious ones look around first.</summary>
         private enum Pace { Hurried, Curious }
 
-        /// <summary>How a player fills the File: at random, about the people nobody wrote about yet, or for the charges.</summary>
-        private enum Pen { Random, Witness, Prosecutor }
+        /// <summary>
+        /// How a player fills the journal. Random. Witness: about people nobody wrote about yet. Prosecutor: against those the journal can harm.
+        /// Then those who look for a safe way: always dry, dry and never about those it can harm, hostile but never about them, dry but humane about them, always humane, nothing at all.
+        /// Balanced weighs every line: dry about a person until one more line would harm him, then humane.
+        /// Regretful informs on people and then tears the earlier pages out.
+        /// </summary>
+        private enum Pen { Random, Witness, Prosecutor, Dry, Cautious, Flatterer, Shield, Humane, Silent, Balanced, Regretful }
 
         private sealed class Failure : Exception
         {
@@ -32,7 +37,9 @@ namespace Game.Check
             public readonly Dictionary<string, int> Least = new Dictionary<string, int>();      // C7, per evening
             public readonly HashSet<string> Writable = new HashSet<string>();                   // C8
             public readonly Dictionary<Question, int> Questions = new Dictionary<Question, int>(); // C13
-            public readonly HashSet<string> Standing = new HashSet<string>();                   // C23
+            public readonly Dictionary<string, int> Marked = new Dictionary<string, int>();                     // C23
+            public readonly Dictionary<Suspicion, int> Suspicions = new Dictionary<Suspicion, int>();       // C24
+            public readonly Dictionary<Pen, int[]> Styles = new Dictionary<Pen, int[]>();                  // C25: played, somebody harmed, danger, neither
             public readonly List<Problem> Failures = new List<Problem>();                       // C11, C12
             public int Failed, Saves;
         }
@@ -49,7 +56,7 @@ namespace Game.Check
                 for (var seed = 0; seed < PerCampaign; seed++)
                 {
                     var pace = seed % 2 == 0 ? Pace.Hurried : Pace.Curious;
-                    var pen = (Pen)(seed / 2 % 3);
+                    var pen = (Pen)(seed / 2 % Enum.GetValues(typeof(Pen)).Length);
                     try { new Player(content, players, seed, pace, pen, tally, reached).Play(); }
                     catch (Exception e)
                     {
@@ -86,15 +93,36 @@ namespace Game.Check
                 if (!t.Questions.ContainsKey(q))
                     problems.Add(new Problem("C13", strict, $"{name}: the investigator never asks the question '{q}'"));
 
-            foreach (var charge in c.Charges.Keys.Where(id => !t.Standing.Contains(id)))
-                problems.Add(new Problem("C23", strict, $"{name}: the charge '{charge}' never stands"));
+            foreach (var p in c.People.Values.Where(p => p.Limit > 0))
+            {
+                t.Marked.TryGetValue(p.Id, out var harmed);
+                if (harmed == 0) problems.Add(new Problem("C23", strict, $"{name}: the journal can never harm '{p.Id}'"));
+                if (harmed == PerCampaign - t.Failed) problems.Add(new Problem("C23", strict, $"{name}: the journal always harms '{p.Id}'"));
+            }
+
+            foreach (Suspicion x in Enum.GetValues(typeof(Suspicion)))
+                if (!t.Suspicions.ContainsKey(x))
+                    problems.Add(new Problem("C24", strict, $"{name}: Alexei never ends as '{x}'"));
+
+            // C25: no single way of writing may be safe for everybody.
+            foreach (var style in t.Styles.Where(x => x.Key != Pen.Balanced && x.Value[3] * 2 > x.Value[0]))
+                problems.Add(new Problem("C25", strict, $"{name}: a player who writes as '{style.Key}' harms nobody and is in no danger in {Percent(style.Value[3], style.Value[0])} of the games"));
+
+            // But somebody who weighs every line must have a way through.
+            if (t.Styles.TryGetValue(Pen.Balanced, out var balanced) && balanced[3] == 0)
+                problems.Add(new Problem("C25", strict, $"{name}: even a player who weighs every line always harms somebody or is in danger"));
 
             var errors = Report.Print(problems);
             var asked = string.Join(", ", t.Questions.OrderBy(p => p.Key).Select(p => p.Key + " " + p.Value));
             Console.WriteLine($"Playthroughs of {name}: {PerCampaign - t.Failed} of {PerCampaign} finished, {t.Saves} saves loaded again. "
-                + $"Questions asked: {asked}.");
+                + $"Questions asked: {asked}. Suspicion of Alexei: " + string.Join(", ", t.Suspicions.OrderBy(p => p.Key).Select(p => p.Key + " " + p.Value))
+                + ". Harmed by the journal: " + string.Join(", ", t.Marked.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key + " " + p.Value)) + ".");
+            Console.WriteLine("Ways of writing (somebody harmed / Alexei in danger / neither): " + string.Join(", ", t.Styles.OrderBy(x => x.Key)
+                .Select(x => $"{x.Key} {Percent(x.Value[1], x.Value[0])}/{Percent(x.Value[2], x.Value[0])}/{Percent(x.Value[3], x.Value[0])}")) + ".");
             return errors;
         }
+
+        private static string Percent(int part, int all) => (all == 0 ? 0 : 100 * part / all) + "%";
 
         private sealed class Player
         {
@@ -253,10 +281,15 @@ namespace Game.Check
                     return;
                 }
 
+                if (_pen == Pen.Silent) return;
+                if (_pen == Pen.Regretful)
+                    foreach (var p in S.Pages.Where(p => p.Sealed && !p.Torn).ToList()) _session.Submit(new TearPage(p.Day));
+                if (_pen == Pen.Cautious || _pen == Pen.Flatterer) today = today.Where(o => !CanHarm(o)).ToList();
+
                 for (var i = 0; i < Rules.MaxEntries; i++)
                 {
                     var written = S.Pages.Where(p => p.Day == S.Day).SelectMany(p => p.Entries).Select(e => e.Observation).ToList();
-                    var named = new HashSet<string>(Charges.InFile(S).SelectMany(e => _c.Observations[e.Observation].About));
+                    var named = new HashSet<string>(Reader.InFile(S).SelectMany(e => _c.Observations[e.Observation].About));
                     var left = today.Where(o => !written.Contains(o.Id)).ToList();
                     if (left.Count == 0) return;
 
@@ -265,10 +298,16 @@ namespace Game.Check
                         var best = left.OrderByDescending(o => o.About.Count(p => Matters(p) && !named.Contains(p))).ThenBy(_ => _rnd.Next()).First();
                         _session.Submit(new WriteEntry(best.Id, _rnd.Next(2) == 0 ? Framing.Record : Framing.Explain));
                     }
+                    else if (_pen == Pen.Prosecutor || _pen == Pen.Regretful)
+                    {
+                        var best = left.OrderByDescending(CanHarm).ThenBy(_ => _rnd.Next()).First();
+                        _session.Submit(new WriteEntry(best.Id, Framing.Accuse));
+                    }
                     else
                     {
-                        var best = left.OrderByDescending(o => o.Charge != null).ThenBy(_ => _rnd.Next()).First();
-                        _session.Submit(new WriteEntry(best.Id, Framing.Accuse));
+                        // These players know that silence about what others saw is noticed.
+                        var best = left.OrderByDescending(o => o.Known).ThenBy(_ => _rnd.Next()).First();
+                        _session.Submit(new WriteEntry(best.Id, _pen == Pen.Humane || (_pen == Pen.Shield && CanHarm(best)) || (_pen == Pen.Balanced && WouldHarm(best)) ? Framing.Explain : _pen == Pen.Flatterer ? Framing.Accuse : Framing.Record));
                     }
                 }
             }
@@ -277,9 +316,28 @@ namespace Game.Check
             {
                 var record = new SurvivingRecord(S, _c);
                 _t.Questions[record.Question] = _t.Questions.TryGetValue(record.Question, out var n) ? n + 1 : 1;
-                foreach (var charge in _c.Charges.Keys)
-                    if (Charges.Strength(Charges.InFile(S), charge, _c) == ChargeStrength.Stands) _t.Standing.Add(charge);
+                foreach (var p in _c.People.Values.Where(p => p.Limit > 0 && Reader.Marked(S, p.Id, _c)))
+                    _t.Marked[p.Id] = _t.Marked.TryGetValue(p.Id, out var k) ? k + 1 : 1;
+                var suspicion = Reader.Of(S, _c);
+                var style = _t.Styles.TryGetValue(_pen, out var known) ? known : _t.Styles[_pen] = new int[4];
+                var harmed = _c.People.Values.Any(p => Reader.Marked(S, p.Id, _c));
+                style[0]++;
+                if (harmed) style[1]++;
+                if (suspicion == Suspicion.Danger) style[2]++;
+                if (!harmed && suspicion != Suspicion.Danger) style[3]++;
+                _t.Suspicions[suspicion] = _t.Suspicions.TryGetValue(suspicion, out var m) ? m + 1 : 1;
             }
+
+            /// <summary>Whether a dry line about this, added to all that is already in the journal, would be enough to harm somebody.</summary>
+            private bool WouldHarm(ObservationDef o)
+            {
+                var pages = S.Pages.Where(p => p.Day != S.Day).Append(new FilePage(S.Day, (S.Pages.FirstOrDefault(p => p.Day == S.Day)?.Entries ?? new FileEntry[0])
+                    .Append(new FileEntry(o.Id, Framing.Record)).ToList()));
+                var later = S with { Day = _c.Days[_c.Days.Count - 1].Id, Pages = pages.Select(p => p with { Read = true }).ToList() };
+                return o.About.Any(p => Reader.Marked(later, p, _c));
+            }
+
+            private bool CanHarm(ObservationDef o) => o.About.Any(p => _c.People[p].Limit > 0);
 
             private bool Matters(string person) =>
                 _c.People[person].Group == PersonGroup.Child || _c.People[person].Group == PersonGroup.Servant;

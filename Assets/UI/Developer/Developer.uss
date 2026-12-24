@@ -1,0 +1,55 @@
+.developer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 820px;
+    padding: 20px;
+    background-color: rgba(12, 14, 18, 0.94);
+}
+
+.developer-title {
+    font-size: 28px;
+    color: rgb(240, 240, 240);
+    margin-bottom: 12px;
+}
+
+.developer-days {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.developer-days > .unity-button {
+    font-size: 20px;
+    margin: 3px;
+    padding: 6px 12px;
+}
+
+.developer-option {
+    font-size: 20px;
+    align-self: flex-start;
+    margin: 3px;
+    padding: 6px 12px;
+}
+
+.developer-hint {
+    font-size: 18px;
+    color: rgb(150, 155, 165);
+    white-space: normal;
+    margin-top: 8px;
+    margin-bottom: 12px;
+}
+
+.developer-report {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.developer-line {
+    font-size: 19px;
+    min-height: 12px;
+    color: rgb(205, 215, 225);
+    white-space: normal;
+    padding: 1px 0;
+}

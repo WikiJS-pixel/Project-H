@@ -1,5 +1,12 @@
 INCLUDE Contract.ink
+INCLUDE Arrival/Day.ink
 INCLUDE Whitewash/Day.ink
 INCLUDE Children/Day.ink
 INCLUDE Children/Cards.ink
+INCLUDE Name/Day.ink
+INCLUDE Letters/Day.ink
+INCLUDE Yurovsky/Day.ink
+INCLUDE Service/Day.ink
+INCLUDE Watch/Day.ink
 INCLUDE Interrogation/Table.ink
+INCLUDE Demolition/Day.ink

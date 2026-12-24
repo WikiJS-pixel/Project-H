@@ -23,8 +23,8 @@ namespace Game.Check
         {
             var rows = new[]
             {
-                new TextRow("a.1", "maria", "Teasing, not \"flirting\".", "Вы играете?", "", "Do you, \"Mister\"?", ""),
-                new TextRow("a.2", "", "two\nlines", " spaced ", "", "", "")
+                new TextRow("a.1", "maria", "Teasing, not \"flirting\".", "Вы играете?", "Do you, \"Mister\"?", ""),
+                new TextRow("a.2", "", "two\nlines", " spaced ", "", "")
             };
             var csv = TextTable.Write(rows);
             Test.Is(TextTable.Read("t.csv", csv).SequenceEqual(rows), "commas, quotes, line breaks and spaces survive a round trip");
@@ -32,27 +32,26 @@ namespace Game.Check
             Test.Is(TextTable.Read("t.csv", csv + "\n,,,,,,\n").Count == 2, "empty rows are skipped");
 
             Bad("a wrong header", "id,ru,en\na,b,c\n", "first line");
-            Bad("a missing column", Header + "a.1,,,ru,,en\n", "line 2", "7 columns");
-            Bad("an id twice", Header + "a.1,,,x,,y,\na.1,,,x,,y,\n", "line 3", "twice");
-            Bad("an empty id", Header + ",,,x,,y,\n", "line 2", "empty");
-            Bad("an open quote", Header + "a.1,,\"oops,x,,y,\n", "line 2", "quote");
+            Bad("a missing column", Header + "a.1,,,ru,en\n", "line 2", "6 columns");
+            Bad("an id twice", Header + "a.1,,,x,y,\na.1,,,x,y,\n", "line 3", "twice");
+            Bad("an empty id", Header + ",,,x,y,\n", "line 2", "empty");
+            Bad("an open quote", Header + "a.1,,\"oops,x,y,\n", "line 2", "quote");
         }
 
         private static void Tables()
         {
             var table = TextTable.Load(new[]
             {
-                ("story.csv", Header + "a.1,maria,,Да,,Yes,\na.2,,,Въ,В,,\n"),
-                ("ui.csv", Header + "person.maria,,,Мария,,Maria,\n")
+                ("story.csv", Header + "a.1,maria,,Да,Yes,\na.2,,,В,,\n"),
+                ("ui.csv", Header + "person.maria,,,Мария,Maria,\n")
             });
             Test.Is(table.Get("a.1", GameLanguage.En) == "Yes" && table.Get("a.1", GameLanguage.Ru) == "Да", "text is found in both languages");
-            Test.Is(table.Get("a.2", GameLanguage.Ru, plain: true) == "В" && table.Get("a.1", GameLanguage.Ru, plain: true) == "Да", "modern spelling is used when there is one");
             Test.Is(table.Get("a.2", GameLanguage.En) == null && table.Get("nothing", GameLanguage.Ru) == null, "missing text is null");
             Test.Is(table.Get("person.maria", GameLanguage.Ru) == "Мария", "all tables are searched");
 
             try
             {
-                TextTable.Load(new[] { ("story.csv", Header + "a.1,,,x,,y,\n"), ("ui.csv", Header + "a.1,,,x,,y,\n") });
+                TextTable.Load(new[] { ("story.csv", Header + "a.1,,,x,y,\n"), ("ui.csv", Header + "a.1,,,x,y,\n") });
                 Test.Is(false, "should be refused: the same id in two tables");
             }
             catch (ContentException e) { Test.Is(e.Message.Contains("ui.csv") && e.Message.Contains("story.csv"), "the same id in two tables names both"); }
@@ -61,20 +60,21 @@ namespace Game.Check
         private static void Approval()
         {
             // The example from section 9 of the data model
-            const string ru = "Вы играете въ карты, господинъ часовой?", plain = "Вы играете в карты, господин часовой?", en = "Do you play cards, Mister Sentry?";
-            Test.Is(TextTable.Fingerprint(ru, plain, en) == "c531b727", "the fingerprint matches the data model");
-            var row = new TextRow("a", "", "", ru, plain, en, "c531b727");
+            const string ru = "Вы играете в карты, господин часовой?", en = "Do you play cards, Mister Sentry?";
+            var print = TextTable.Fingerprint(ru, en);
+            Test.Is(print == "8c491102", "the fingerprint matches the data model");
+            var row = new TextRow("a", "", "", ru, en, print);
             Test.Is(row.IsApproved, "an approved line is approved");
             Test.Is(!(row with { En = en + " " }).IsApproved, "changing English ends the approval");
-            Test.Is(!(row with { RuPlain = "" }).IsApproved, "changing the modern spelling ends the approval");
+            Test.Is(!(row with { Ru = ru + " " }).IsApproved, "changing Russian ends the approval");
             Test.Is(!(row with { Approved = "" }).IsApproved, "an empty fingerprint is not approved");
         }
 
         private static void Spelling()
         {
-            Test.Is(TextTable.PlainSpelling("Вы играете въ карты, господинъ часовой?") == "Вы играете в карты, господин часовой?", "a final ъ goes");
-            Test.Is(TextTable.PlainSpelling("Подъѣздъ. Ѳеодоръ, міръ, мѵро. СЪ НИМЪ") == "Подъезд. Феодор, мир, миро. С НИМ", "ѣ, і, ѳ, ѵ change, a ъ inside a word stays");
-            Test.Is(TextTable.PlainSpelling("Plain text.") == "Plain text.", "other text is left alone");
+            Test.Is(TextTable.HasOldSpelling("Вы играете въ карты?") && TextTable.HasOldSpelling("Подъѣздъ") && TextTable.HasOldSpelling("міръ"), "old letters are found");
+            Test.Is(!TextTable.HasOldSpelling("Подъезд. Объявление, СЪЕЗД, Ъ"), "a ъ inside a word or alone is modern");
+            Test.Is(!TextTable.HasOldSpelling("Plain text."), "other text is fine");
         }
 
         private static void Ids()
@@ -110,15 +110,19 @@ namespace Game.Check
             Test.Is(json.Contains("\"Family\": 2") && json.Contains("\"framing\": \"Explain\""), "enums are saved by name");
             Test.Is(!_json.Same(state, state with { Spot = "door" }), "a different state saves differently");
 
-            Refused("a newer save", json.Replace("\"version\": 1", "\"version\": 2"), "newer");
-            Refused("a broken save", json.Substring(0, json.Length / 2), "cannot be read");
-            Refused("an empty save", "{}", "empty");
-            Refused("an unknown framing", json.Replace("\"Explain\"", "\"Pity\""), "cannot be read");
+            var version = "\"version\": " + SaveFile.CurrentVersion;
+            Test.Is(json.Contains(version), "a save names its version");
+            Refused("a newer save", json.Replace(version, "\"version\": " + (SaveFile.CurrentVersion + 1)), SaveProblem.Newer);
+            Refused("a save of the first story", json.Replace(version, "\"version\": 1"), SaveProblem.Older);
+            Refused("an old save with things that no longer exist", json.Replace(version, "\"version\": 1").Replace("\"Explain\"", "\"Charge\""), SaveProblem.Older);
+            Refused("a broken save", json.Substring(0, json.Length / 2), SaveProblem.Broken);
+            Refused("an empty save", "{}", SaveProblem.Broken);
+            Refused("an unknown framing", json.Replace("\"Explain\"", "\"Pity\""), SaveProblem.Broken);
         }
 
         // ---- Helpers ----
 
-        private const string Header = "id,by,note,ru,ru_plain,en,approved\n";
+        private const string Header = "id,by,note,ru,en,approved\n";
 
         private static void Bad(string what, string csv, params string[] expected)
         {
@@ -126,15 +130,15 @@ namespace Game.Check
             catch (ContentException e) { Test.Is(expected.All(e.Message.Contains), "should be refused: " + what + ". Message: " + e.Message); }
         }
 
-        private static void Refused(string what, string json, string expected)
+        private static void Refused(string what, string json, SaveProblem expected)
         {
             try { _json.Read(json); Test.Is(false, "should be refused: " + what); }
-            catch (SaveException e) { Test.Is(e.Message.Contains(expected), "should be refused: " + what + ". Message: " + e.Message); }
+            catch (SaveException e) { Test.Is(e.Problem == expected, "should be refused: " + what + ". Message: " + e.Message); }
         }
 
         private static GameContent World() => new GameContent("test", new DayDef[0],
             new Dictionary<string, PersonDef> { ["maria"] = new PersonDef("maria", PersonGroup.Child, VoiceStyle.Plain, true) },
-            new Dictionary<string, FlagDef>(), new Dictionary<string, DecisionDef>(), new Dictionary<string, ChargeDef>(),
+            new Dictionary<string, FlagDef>(), new Dictionary<string, DecisionDef>(), 
             new Dictionary<string, ObservationDef>(), new Dictionary<string, ActivityDef>(), new Dictionary<string, PlaceDef>(), new Dictionary<string, TermDef>());
     }
 }

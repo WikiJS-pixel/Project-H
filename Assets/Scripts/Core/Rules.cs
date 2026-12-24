@@ -153,6 +153,9 @@ namespace Game.Core
 
             if (day.LidinCopies) pages = pages.Select(p => p.Torn ? p : p with { Copied = true }).ToList();
 
+            // By the next day the page has been read. Tearing it out after that does not take the words back.
+            pages = pages.Select(p => p.Torn ? p : p with { Read = true }).ToList();
+
             var index = _content.Days.ToList().IndexOf(day);
             return new Result(index + 1 < _content.Days.Count
                 ? Arrive(s with { Pages = pages, Day = _content.Days[index + 1].Id, Phase = 0 })

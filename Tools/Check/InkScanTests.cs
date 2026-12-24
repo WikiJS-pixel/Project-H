@@ -37,7 +37,7 @@ Do you play <t=durak>durak</t>? #id:cards.2 #by:maria #go:maria@table
 { wrote(""one.cards"") == ""Accuse"": -> cards_end | -> END }
 -> cards_end
 === cards_end
-{ decision(""name"") == ""anger"" and charge(""war"") == ""Stands"" and flag(""key""):
+{ decision(""name"") == ""anger"" and marked(""maria"") and suspicion() > 0 and flag(""key""):
     He nods. #id:cards_end.1 -> END
 }
 ~ set_flag(""key"")
@@ -56,14 +56,13 @@ Again? #id:remark.1 #show:pages
                 new DayDef("one", new[] { new PhaseDef(PhaseKind.Scenes) { Activities = new[] { "one.cards", "one.remark" } } }),
                 new DayDef("two", new PhaseDef[0])
             },
-            new Dictionary<string, PersonDef> { ["maria"] = new PersonDef("maria", PersonGroup.Child, VoiceStyle.Plain, true) },
+            new Dictionary<string, PersonDef> { ["maria"] = new PersonDef("maria", PersonGroup.Child, VoiceStyle.Plain, true, 2) },
             new Dictionary<string, FlagDef> { ["key"] = new FlagDef("key", "") },
             new Dictionary<string, DecisionDef>
             {
                 ["name"] = new DecisionDef("name", new[] { "anger", "grief" }, true),
                 ["teacher"] = new DecisionDef("teacher", new[] { "priest", "mother" })
             },
-            new Dictionary<string, ChargeDef> { ["war"] = new ChargeDef("war") },
             new Dictionary<string, ObservationDef>
             {
                 ["one.cards"] = new ObservationDef("one.cards", "one", new[] { "maria" }),
@@ -71,7 +70,7 @@ Again? #id:remark.1 #show:pages
             },
             new Dictionary<string, ActivityDef>
             {
-                ["one.cards"] = new ActivityDef("one.cards", "hall", "table", "cards"),
+                ["one.cards"] = new ActivityDef("one.cards", "hall", "table", "cards") { With = new[] { "maria" } },
                 ["one.remark"] = new ActivityDef("one.remark", "hall", "corner", "remark")
             },
             new Dictionary<string, PlaceDef>(),
@@ -108,7 +107,7 @@ Again? #id:remark.1 #show:pages
             Broken("a question that never has this answer", "- \"OneChild\":", "- \"OnChild\":", "C4", "line 18", "OnChild");
             Broken("a comparison with an unknown framing", "\"Accuse\"", "\"Accused\"", "C4", "line 28", "Accused");
             Broken("a comparison with an unknown option", "\"anger\"", "\"angry\"", "C4", "line 31", "angry");
-            Broken("a comparison with an unknown strength", "\"Stands\"", "\"Strong\"", "C4", "line 31", "Strong");
+            Broken("a person the journal cannot harm", "marked(\"maria\")", "marked(\"nobody\")", "C4", "line 31", "nobody");
 
             Broken("a variable in a text", "She shuffles.", "She shuffles {visits} times.", "C5", "line 5");
             Broken("glue in a text", "She shuffles.", "She shuffles.<>", "C5", "line 5");
@@ -122,6 +121,13 @@ Again? #id:remark.1 #show:pages
             Broken("an unknown word to look up", "<t=durak>", "<t=duark>", "C22", "line 6", "duark");
             Broken("a word to look up that is not closed", "</t>", "", "C22", "line 6");
             Broken("a word to look up in a choice", "[Sit down.", "[Play <t=durak>durak</t>.", "C22", "line 7");
+
+            // The same script, but Maria is not listed in the scene, and then only as somebody who may be there.
+            IReadOnlyList<Problem> Cards(ActivityDef cards) =>
+                Scan(World with { Activities = new Dictionary<string, ActivityDef> { [cards.Id] = cards, ["one.remark"] = World.Activities["one.remark"] } }, Good);
+            var nobody = new ActivityDef("one.cards", "hall", "table", "cards");
+            Test.Is(Cards(nobody).Any(p => p.Check == "C26" && p.Text.Contains("maria") && p.Text.Contains("line 6")), "should be found: somebody who speaks in a scene without being listed");
+            Test.Is(Cards(nobody with { Maybe = new[] { "maria" } }).Count == 0, "somebody who is there only sometimes is listed in maybe");
 
             // The same script, but the remark may be repeated.
             var activities = new Dictionary<string, ActivityDef>();

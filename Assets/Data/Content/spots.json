@@ -1,0 +1,15 @@
+{
+  "agafya_room": ["door", "photographs"],
+  "convent": ["gate", "road"],
+  "fence": ["corner", "kitchen_gap", "wicket", "window_view", "yard_gap"],
+  "guardroom": ["back_door", "bunk", "far_table", "near_table", "stairs", "stove", "table"],
+  "home": ["bed", "door", "stove", "window"],
+  "interrogation": ["chair"],
+  "leib_shop": ["counter", "door"],
+  "lidin_office": ["desk"],
+  "popov_house": ["bunk", "bunks", "door", "window", "yard"],
+  "street": ["agafya_door", "convent_road", "crowd", "fence_corner", "gorin_door", "hotel_door", "house_gate", "market", "popov_door", "pump", "shop_door"],
+  "street_1977": ["excavator", "fence", "tram_stop"],
+  "upper_floor": ["botkin_door", "corridor", "dining_chair", "dining_table", "lamp_window", "linen", "stairs", "stairs_down", "window"],
+  "yard": ["back_door", "bench", "gate", "washtub", "woodpile"]
+}

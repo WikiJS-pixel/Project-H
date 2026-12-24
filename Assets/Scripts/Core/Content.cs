@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace Game.Core
 {
+    /// <summary>The tone of an entry. Accuse: hostile. Explain: humane. Record: dry.</summary>
     public enum Framing { Accuse, Explain, Record }
     public enum TrustGroup { Family, Barracks, Town, Lidin }
     public enum TrustBand { Cold = 0, Neutral = 1, Warm = 2 }
@@ -11,20 +12,25 @@ namespace Game.Core
     public enum PhaseKind { Scenes, Explore, CaseFile }
 
     public enum PersonGroup { Nicholas, Alexandra, Child, Servant, Other }
-    public enum VoiceStyle { Plain, OldSpelling, NewSpelling, Handwriting }
+    public enum VoiceStyle { Plain, Official, Handwriting }
 
-    public sealed record PersonDef(string Id, PersonGroup Group, VoiceStyle Voice, bool Historical);
+    /// <summary>Limit: how much must be read about this person before the readers of the journal act. 0 means they never do.</summary>
+    public sealed record PersonDef(string Id, PersonGroup Group, VoiceStyle Voice, bool Historical, int Limit = 0);
 
     public sealed record FlagDef(string Id, string Note);
 
     /// <summary>A choice the game remembers by name. It is made once. A major one needs press and hold.</summary>
     public sealed record DecisionDef(string Id, IReadOnlyList<string> Options, bool Major = false);
 
-    /// <summary>One heading of the indictment. False means the evidence is forged.</summary>
-    public sealed record ChargeDef(string Id, bool False = false);
-
-    /// <summary>Something Alexei can write down on the evening of Day. Its texts are file.{Id}.accuse, .explain and .record.</summary>
-    public sealed record ObservationDef(string Id, string Day, IReadOnlyList<string> About, string Charge = null);
+    /// <summary>
+    /// Something in or around the house that Alexei can write down on the evening of Day.
+    /// Its texts are file.{Id}.accuse, .explain and .record. Known: others saw it too, so silence about it is noticed.
+    /// Weight: how much worse than an ordinary thing it is for the person.
+    /// </summary>
+    public sealed record ObservationDef(string Id, string Day, IReadOnlyList<string> About, bool Known = false)
+    {
+        public int Weight { get; init; } = 1;
+    }
 
     /// <summary>One background the player can walk in. Id is also the name of its Unity scene.</summary>
     public sealed record PlaceDef(string Id, IReadOnlyList<ExitDef> Exits);
@@ -43,6 +49,12 @@ namespace Game.Core
 
         /// <summary>Who takes part. The journal lists people from here.</summary>
         public IReadOnlyList<string> With { get; init; } = Array.Empty<string>();
+
+        /// <summary>
+        /// Who speaks only on some paths, and may be dead, in prison or elsewhere on the others.
+        /// The scene brings them in when they first speak. Nothing else may say that they are here.
+        /// </summary>
+        public IReadOnlyList<string> Maybe { get; init; } = Array.Empty<string>();
         public Needs Needs { get; init; }
     }
 
@@ -78,6 +90,13 @@ namespace Game.Core
     {
         /// <summary>When this day ends, Lidin copies every page that is not torn.</summary>
         public bool LidinCopies { get; init; }
+
+        /// <summary>
+        /// Every page is read by the next day. ActsAfter: how many days later its words have consequences.
+        /// Weight: how much they weigh with the reader of the time.
+        /// </summary>
+        public int ActsAfter { get; init; } = 1;
+        public int Weight { get; init; } = 1;
     }
 
     /// <summary>All loaded and checked content. Days are played in list order.</summary>
@@ -87,7 +106,6 @@ namespace Game.Core
         IReadOnlyDictionary<string, PersonDef> People,
         IReadOnlyDictionary<string, FlagDef> Flags,
         IReadOnlyDictionary<string, DecisionDef> Decisions,
-        IReadOnlyDictionary<string, ChargeDef> Charges,
         IReadOnlyDictionary<string, ObservationDef> Observations,
         IReadOnlyDictionary<string, ActivityDef> Activities,
         IReadOnlyDictionary<string, PlaceDef> Places,

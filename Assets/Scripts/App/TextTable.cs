@@ -10,15 +10,14 @@ namespace Game.App
     public enum GameLanguage { Ru, En }
 
     /// <summary>One row of a text table. Empty cells are empty strings, never null.</summary>
-    public sealed record TextRow(string Id, string By, string Note, string Ru, string RuPlain, string En, string Approved)
+    public sealed record TextRow(string Id, string By, string Note, string Ru, string En, string Approved)
     {
-        public static TextRow Empty(string id) => new TextRow(id, "", "", "", "", "", "");
+        public static TextRow Empty(string id) => new TextRow(id, "", "", "", "", "");
 
         /// <summary>Approval expires by itself when either language changes.</summary>
-        public bool IsApproved => Approved.Length > 0 && Approved == TextTable.Fingerprint(Ru, RuPlain, En);
+        public bool IsApproved => Approved.Length > 0 && Approved == TextTable.Fingerprint(Ru, En);
 
-        public string Get(GameLanguage language, bool plain) =>
-            language == GameLanguage.En ? En : plain && RuPlain.Length > 0 ? RuPlain : Ru;
+        public string Get(GameLanguage language) => language == GameLanguage.En ? En : Ru;
     }
 
     /// <summary>
@@ -27,7 +26,7 @@ namespace Game.App
     /// </summary>
     public sealed class TextTable
     {
-        public static readonly string[] Columns = { "id", "by", "note", "ru", "ru_plain", "en", "approved" };
+        public static readonly string[] Columns = { "id", "by", "note", "ru", "en", "approved" };
 
         private readonly Dictionary<string, TextRow> _rows = new Dictionary<string, TextRow>();
 
@@ -50,10 +49,10 @@ namespace Game.App
         }
 
         /// <summary>The text, or null if it has not been written yet.</summary>
-        public string Get(string id, GameLanguage language, bool plain = false)
+        public string Get(string id, GameLanguage language)
         {
             if (!_rows.TryGetValue(id, out var row)) return null;
-            var text = row.Get(language, plain);
+            var text = row.Get(language);
             return text.Length == 0 ? null : text;
         }
 
@@ -78,7 +77,7 @@ namespace Game.App
                 var id = cells[0].Trim();
                 if (id.Length == 0) throw new ContentException(name + ", line " + line + ": the id is empty");
                 if (!seen.Add(id)) throw new ContentException(name + ", line " + line + ": '" + id + "' is there twice");
-                rows.Add(new TextRow(id, cells[1].Trim(), cells[2], cells[3], cells[4], cells[5], cells[6].Trim()));
+                rows.Add(new TextRow(id, cells[1].Trim(), cells[2], cells[3], cells[4], cells[5].Trim()));
             }
             return rows;
         }
@@ -87,7 +86,7 @@ namespace Game.App
         {
             var text = new StringBuilder(string.Join(",", Columns)).Append('\n');
             foreach (var r in rows)
-                text.Append(string.Join(",", new[] { r.Id, r.By, r.Note, r.Ru, r.RuPlain, r.En, r.Approved }.Select(Quote))).Append('\n');
+                text.Append(string.Join(",", new[] { r.Id, r.By, r.Note, r.Ru, r.En, r.Approved }.Select(Quote))).Append('\n');
             return text.ToString();
         }
 
@@ -134,25 +133,20 @@ namespace Game.App
 
         // ---- Helpers for the text tool ----
 
-        /// <summary>The first 8 characters of SHA-256 of ru|ru_plain|en.</summary>
-        public static string Fingerprint(string ru, string ruPlain, string en)
+        /// <summary>The first 8 characters of SHA-256 of ru|en.</summary>
+        public static string Fingerprint(string ru, string en)
         {
             using (var sha = SHA256.Create())
             {
-                var hash = sha.ComputeHash(Encoding.UTF8.GetBytes(ru + "|" + ruPlain + "|" + en));
+                var hash = sha.ComputeHash(Encoding.UTF8.GetBytes(ru + "|" + en));
                 return string.Concat(hash.Take(4).Select(b => b.ToString("x2")));
             }
         }
 
         /// <summary>
-        /// Old Russian spelling to modern, for the mechanical cases only: ѣ, і, ѳ, ѵ and a final ъ.
-        /// Endings such as -аго are left alone. A person checks the result.
+        /// True if the text has a letter of the old Russian spelling: ѣ, і, ѳ, ѵ, or ъ at the end of a word.
+        /// The game uses modern spelling only.
         /// </summary>
-        public static string PlainSpelling(string ru)
-        {
-            var text = ru.Replace('ѣ', 'е').Replace('Ѣ', 'Е').Replace('і', 'и').Replace('І', 'И')
-                         .Replace('ѳ', 'ф').Replace('Ѳ', 'Ф').Replace('ѵ', 'и').Replace('Ѵ', 'И');
-            return Regex.Replace(text, @"[ъЪ](?!\p{L})", "");
-        }
+        public static bool HasOldSpelling(string ru) => Regex.IsMatch(ru, @"[ѣѢіІѳѲѵѴ]|\p{L}[ъЪ](?!\p{L})");
     }
 }

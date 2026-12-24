@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Dialogue.uss" />
+    <!-- One answer. The bar is seen only if the answer must be held. -->
+    <ui:VisualElement name="choice" class="choice">
+        <ui:VisualElement class="choice-row" picking-mode="Ignore">
+            <ui:Label name="words" class="choice-words" picking-mode="Ignore" />
+            <ui:Label name="hold" class="choice-hold" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="track" class="choice-track" picking-mode="Ignore">
+            <ui:VisualElement name="bar" class="choice-bar" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

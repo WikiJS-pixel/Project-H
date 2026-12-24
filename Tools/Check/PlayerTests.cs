@@ -16,7 +16,9 @@ EXTERNAL decision(id)
 EXTERNAL question()
 EXTERNAL names(person)
 EXTERNAL wrote(id)
-EXTERNAL charge(id)
+EXTERNAL marked(person)
+EXTERNAL suspicion()
+EXTERNAL empty_pages()
 EXTERNAL set_flag(id)
 EXTERNAL add_trust(group, delta)
 EXTERNAL observe(id)
@@ -52,7 +54,10 @@ Second. #id:t.2
 { question() != ""OneChild"": -> broken }
 { not names(""maria""): -> broken }
 { wrote(""cards"") != ""Explain"": -> broken }
-{ charge(""war"") != ""Weak"": -> broken }
+{ not marked(""nicholas""): -> broken }
+{ marked(""maria""): -> broken }
+{ suspicion() != 0: -> broken }
+{ empty_pages() != 1: -> broken }
 All true. #id:a.1
 -> END
 = broken
@@ -62,20 +67,19 @@ Broken. #id:a.2
 
         private static readonly GameContent World = new GameContent(
             "test",
-            new[] { new DayDef("one", new[] { new PhaseDef(PhaseKind.Scenes) { Activities = new[] { "talk", "ask" } } }) },
+            new[] { new DayDef("one", new[] { new PhaseDef(PhaseKind.Scenes) { Activities = new[] { "talk", "ask" } } }), new DayDef("two", new[] { new PhaseDef(PhaseKind.Scenes) { Activities = new[] { "ask" } } }) },
             new Dictionary<string, PersonDef>
             {
-                ["nicholas"] = new PersonDef("nicholas", PersonGroup.Nicholas, VoiceStyle.Plain, true),
-                ["maria"] = new PersonDef("maria", PersonGroup.Child, VoiceStyle.Plain, true),
+                ["nicholas"] = new PersonDef("nicholas", PersonGroup.Nicholas, VoiceStyle.Plain, true, 1),
+                ["maria"] = new PersonDef("maria", PersonGroup.Child, VoiceStyle.Plain, true, 1),
                 ["olga"] = new PersonDef("olga", PersonGroup.Child, VoiceStyle.Plain, true)
             },
             new Dictionary<string, FlagDef> { ["key"] = new FlagDef("key", "") },
             new Dictionary<string, DecisionDef> { ["name"] = new DecisionDef("name", new[] { "anger", "grief" }, true) },
-            new Dictionary<string, ChargeDef> { ["war"] = new ChargeDef("war") },
             new Dictionary<string, ObservationDef>
             {
                 ["cards"] = new ObservationDef("cards", "one", new[] { "maria" }),
-                ["wood"] = new ObservationDef("wood", "one", new[] { "nicholas" }, "war")
+                ["wood"] = new ObservationDef("wood", "one", new[] { "nicholas" })
             },
             new Dictionary<string, ActivityDef>
             {
@@ -133,11 +137,11 @@ Broken. #id:a.2
         {
             var state = new GameState
             {
-                Day = "one", Running = "ask",
+                Day = "two", Running = "ask",
                 Flags = new[] { "key" }, Observed = new[] { "cards", "wood" },
                 Trust = new Dictionary<TrustGroup, int> { [TrustGroup.Family] = 2 },
                 Decisions = new Dictionary<string, string> { ["name"] = "grief" },
-                Pages = new[] { new FilePage("one", new[] { new FileEntry("cards", Framing.Explain), new FileEntry("wood", Framing.Accuse) }) { Sealed = true } }
+                Pages = new[] { new FilePage("one", new[] { new FileEntry("cards", Framing.Explain), new FileEntry("wood", Framing.Accuse) }) { Sealed = true, Read = true }, new FilePage("two", new FileEntry[0]) { Sealed = true } }
             };
             var player = new ActivityPlayer(_json, new Session(World, state));
             player.Begin();

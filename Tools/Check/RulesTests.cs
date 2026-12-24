@@ -54,7 +54,6 @@ namespace Game.Check
                 new DecisionDef("name", new[] { "anger", "grief" }, true),
                 new DecisionDef("file", new[] { "hidden", "burned" }, true)
             }, x => x.Id),
-            new Dictionary<string, ChargeDef>(),
             Map(new[]
             {
                 new ObservationDef("a", "one", new[] { "maria" }),
@@ -243,11 +242,13 @@ namespace Game.Check
             Test.Is(empty.Day == "two" && empty.Phase == 0, "after the File comes the next day");
             Test.Is(empty.Pages.Single().Entries.Count == 0 && empty.Pages.Single().Sealed, "an empty evening leaves an empty, sealed page");
             Test.Is(empty.Pages.Single().Copied, "Lidin copies at the end of his day");
+            Test.Is(empty.Pages.Single().Read, "a page is read the next day");
             Test.Is(After(After(Evening, new WriteEntry("a", Framing.Record)), new Advance()).Pages.Single().Entries.Count == 1, "what was written stays on the page");
 
             var end = After(After(SecondEvening, new TearPage("one")), new Advance());
             Test.Is(end.Over && Rules.GetNext(end).Kind == NextKind.End, "after the last day the game is over");
             Test.Is(end.Pages.Count == 2 && !end.Pages[1].Copied, "Lidin does not copy on other days");
+            Test.Is(end.Pages[0].Torn && end.Pages[0].Read, "tearing out a page that was read does not take it back");
             Refused(end, new SetFlag("key"), "any change after the end");
 
             // A page that is already torn when Lidin comes is not copied.

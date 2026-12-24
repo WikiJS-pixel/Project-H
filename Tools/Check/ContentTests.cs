@@ -11,15 +11,14 @@ namespace Game.Check
         private static readonly Dictionary<string, string> Good = new Dictionary<string, string>
         {
             ["people.json"] = @"[
-                { 'id': 'maria', 'group': 'Child', 'voice': 'OldSpelling', 'historical': true },
-                { 'id': 'nicholas', 'group': 'Nicholas', 'voice': 'OldSpelling', 'historical': true },
-                { 'id': 'trupp', 'group': 'Servant', 'voice': 'OldSpelling', 'historical': true } ]",
+                { 'id': 'maria', 'group': 'Child', 'voice': 'Plain', 'historical': true },
+                { 'id': 'nicholas', 'group': 'Nicholas', 'voice': 'Plain', 'historical': true },
+                { 'id': 'trupp', 'group': 'Servant', 'voice': 'Plain', 'historical': true } ]",
             ["flags.json"] = "[ { 'id': 'key', 'note': '' } ]",
             ["decisions.json"] = "[ { 'id': 'file', 'options': ['hidden', 'burned'], 'major': true } ]",
-            ["charges.json"] = "[ { 'id': 'war' }, { 'id': 'escape', 'false': true } ]",
             ["observations.json"] = @"[
                 { 'id': 'one.asks', 'day': 'one', 'about': ['maria'] },
-                { 'id': 'one.wood', 'day': 'one', 'about': ['nicholas'], 'charge': 'war' } ]",
+                { 'id': 'one.wood', 'day': 'one', 'about': ['nicholas'], 'known': true } ]",
             ["activities.json"] = @"[
                 { 'id': 'one.cards', 'place': 'hall', 'spot': 'table', 'knot': 'one_cards', 'with': ['maria'], 'main': true },
                 { 'id': 'one.wood', 'place': 'yard', 'spot': 'woodpile', 'knot': 'one_wood', 'main': true },
@@ -43,6 +42,22 @@ namespace Game.Check
             Doors();
             Observations();
             Days();
+            Spots();
+        }
+
+        /// <summary>C20.</summary>
+        private static void Spots()
+        {
+            var c = ContentLoader.Load(Reader(Good), "test");
+            var all = c.Places.Keys.ToDictionary(p => p, p => (IReadOnlyList<string>)c.Activities.Values.Where(a => a.Place == p).Select(a => a.Spot)
+                .Concat(c.Places[p].Exits.Select(e => e.Spot)).Concat(c.Places.Values.SelectMany(x => x.Exits).Where(e => e.To == p).Select(e => e.Arrive))
+                .Concat(c.Days.SelectMany(d => d.Phases).Where(x => x.Place == p).Select(x => x.Spot)).Concat(c.Days.SelectMany(d => d.Phases).SelectMany(x => x.Cast).Where(x => x.Place == p).Select(x => x.Spot)).ToList());
+            Test.Is(ContentCheck.Spots(c, all).Count == 0, "every spot of the content is in its scene");
+            var table = c.Activities["one.cards"];
+            all[table.Place] = all[table.Place].Where(s => s != table.Spot).ToList();
+            Test.Is(ContentCheck.Spots(c, all).Any(p => p.Check == "C20" && p.IsError && p.Text.Contains("one.cards") && p.Text.Contains(table.Spot)), "should be found: a spot that the scene does not have");
+            all.Remove(table.Place);
+            Test.Is(ContentCheck.Spots(c, all).Any(p => p.Text.Contains("has no scene")), "should be found: a place without a scene");
         }
 
         private static void Loading()
@@ -51,11 +66,13 @@ namespace Game.Check
             Test.Is(ContentCheck.Run(c, new[] { "one" }).Count == 0, "good content has no problems");
             Test.Is(c.Activities["one.cards"].Main && c.Activities["one.cards"].With.Single() == "maria", "optional fields are read");
             Test.Is(!c.Activities["one.wood"].Repeats && c.Activities["one.wood"].With.Count == 0, "missing optional fields are empty");
-            Test.Is(c.Charges["escape"].False && !c.Charges["war"].False, "a forged charge is read");
+            Test.Is(c.Observations["one.wood"].Known && !c.Observations["one.asks"].Known, "what others saw is read");
+            Test.Is(c.Days[0].ActsAfter == 1 && c.Days[0].Weight == 1, "a page acts the next day unless the campaign says otherwise");
             Test.Is(c.Activities["one.remark"].Needs.Flags.Single() == "key", "needs are read");
             Test.Is(c.Days[0].LidinCopies && c.Days[0].Phases[0].Cast.Single().Person == "trupp", "the campaign is read");
 
             Broken("a missing comma", "flags.json", "'key',", "'key'", "flags.json");
+            Broken("a page that acts before it is read", "campaign.test.json", "'lidinCopies': true,", "'lidinCopies': true, 'actsAfter': 0,", "actsAfter");
             Broken("a misspelled field", "activities.json", "'spot': 'table'", "'sopt': 'table'", "activities.json", "sopt");
             Broken("a group that does not exist", "people.json", "'Servant'", "'Servent'", "people.json", "Servent");
             Broken("the same id twice", "people.json", "'trupp'", "'maria'", "people.json", "maria");
@@ -68,6 +85,8 @@ namespace Game.Check
             Broken("a capital letter in an id", "flags.json", "'key'", "'Key'", "flags.json", "Key");
             Broken("the forbidden id", "people.json", "'trupp'", "'alexei'", "people.json", "alexei");
             Broken("an unknown person in an activity", "activities.json", "['maria']", "['mariya']", "activities.json", "one.cards", "mariya");
+            Broken("an unknown person who may be there", "activities.json", "'with': ['maria']", "'maybe': ['mariya']", "activities.json", "one.cards", "mariya");
+            Broken("a person who is both there and maybe there", "activities.json", "'with': ['maria']", "'with': ['maria'], 'maybe': ['maria']", "activities.json", "one.cards", "both");
             Broken("an unknown place", "activities.json", "'yard'", "'yrad'", "activities.json", "one.wood", "yrad");
             Broken("an unknown flag", "activities.json", "['key']", "['kye']", "activities.json", "one.remark", "kye");
             Broken("an activity without a knot", "activities.json", ", 'knot': 'one_wood'", "", "activities.json", "one.wood", "knot");
@@ -86,11 +105,8 @@ namespace Game.Check
 
         private static void Observations()
         {
-            Broken("a charge that does not exist", "observations.json", "'charge': 'war'", "'charge': 'wra'", "observations.json", "one.wood", "wra");
             Broken("a day that does not exist", "observations.json", "'day': 'one', 'about': ['maria']", "'day': 'oen', 'about': ['maria']", "one.asks", "oen");
             Broken("an observation about nobody", "observations.json", "['maria']", "[]", "one.asks", "nobody");
-            Broken("a child with a charge", "observations.json", "['nicholas']", "['nicholas', 'maria']", "one.wood", "maria", "charge");
-            Broken("a servant with a charge", "observations.json", "['nicholas']", "['trupp']", "one.wood", "trupp", "charge");
             Broken("too many people at once", "observations.json", "['maria']", "['maria', 'nicholas', 'trupp']", "one.asks", "two people");
         }
 
@@ -99,6 +115,7 @@ namespace Game.Check
             const string f = "campaign.test.json";
             Broken("an activity that does not exist", f, "'one.cards', ", "'one.crads', ", f, "one.crads");
             Broken("an activity in a closed place", f, "['hall', 'yard']", "['hall']", f, "one.wood", "not open");
+            Broken("an activity in a doorway", "activities.json", "'spot': 'table'", "'spot': 'door'", f, "one.cards", "yard", "spot of its own");
             Broken("a person in a closed place", f, "'person': 'trupp', 'place': 'hall'", "'person': 'trupp', 'place': 'island'", f, "trupp", "not open");
             Broken("a place that cannot be reached", f, "['hall', 'yard']", "['hall', 'yard', 'island']", f, "island", "reached");
             Broken("no starting place", f, "'place': 'hall', 'spot': 'door', ", "", f, "start");

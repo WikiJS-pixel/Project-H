@@ -1,0 +1,24 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Dialogue.uss" />
+    <!-- Covers the whole screen, because a click anywhere goes on. The code moves the bubble over the head of the speaker. -->
+    <ui:VisualElement name="dialogue" class="dialogue">
+        <ui:VisualElement name="bubble" class="bubble">
+            <ui:Label name="bubble-name" class="dialogue-name" />
+            <ui:Label name="bubble-words" class="dialogue-words" />
+            <ui:Label name="bubble-note" class="dialogue-note" />
+            <ui:VisualElement name="bubble-tail" class="bubble-tail" />
+        </ui:VisualElement>
+        <ui:VisualElement class="dialogue-bottom" picking-mode="Ignore">
+            <ui:VisualElement name="strip" class="strip">
+                <ui:Label name="strip-name" class="dialogue-name" />
+                <ui:Label name="strip-words" class="dialogue-words" />
+                <ui:Label name="strip-note" class="dialogue-note" />
+                <ui:VisualElement name="choices" class="choices" />
+            </ui:VisualElement>
+            <ui:Label text="#dialogue.keys" class="dialogue-keys" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="past" class="past">
+            <ui:ScrollView name="past-lines" class="past-lines" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

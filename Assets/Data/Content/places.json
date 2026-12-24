@@ -1,22 +1,15 @@
 [
-  { "id": "guardroom", "exits": [
-      { "to": "upper_floor", "spot": "stairs", "arrive": "stairs" },
-      { "to": "yard", "spot": "back_door", "arrive": "back_door" } ] },
-  { "id": "upper_floor", "exits": [
-      { "to": "guardroom", "spot": "stairs", "arrive": "stairs" } ] },
-  { "id": "yard", "exits": [
-      { "to": "guardroom", "spot": "back_door", "arrive": "back_door" },
-      { "to": "street", "spot": "gate", "arrive": "house_gate" } ] },
-  { "id": "street", "exits": [
-      { "to": "yard", "spot": "house_gate", "arrive": "gate" },
-      { "to": "home", "spot": "gorin_door", "arrive": "door" },
-      { "to": "agafya_room", "spot": "agafya_door", "arrive": "door" },
-      { "to": "leib_shop", "spot": "shop_door", "arrive": "door" } ] },
-  { "id": "home", "exits": [
-      { "to": "street", "spot": "door", "arrive": "gorin_door" } ] },
-  { "id": "agafya_room", "exits": [
-      { "to": "street", "spot": "door", "arrive": "agafya_door" } ] },
-  { "id": "leib_shop", "exits": [
-      { "to": "street", "spot": "door", "arrive": "shop_door" } ] },
-  { "id": "interrogation", "exits": [] }
+  {"id": "guardroom", "exits": [{"to": "upper_floor", "spot": "stairs", "arrive": "stairs_down"}, {"to": "yard", "spot": "back_door", "arrive": "back_door"}]},
+  {"id": "upper_floor", "exits": [{"to": "guardroom", "spot": "stairs_down", "arrive": "stairs"}]},
+  {"id": "yard", "exits": [{"to": "guardroom", "spot": "back_door", "arrive": "back_door"}, {"to": "street", "spot": "gate", "arrive": "house_gate"}]},
+  {"id": "street", "exits": [{"to": "yard", "spot": "house_gate", "arrive": "gate"}, {"to": "home", "spot": "gorin_door", "arrive": "door"}, {"to": "agafya_room", "spot": "agafya_door", "arrive": "door"}, {"to": "leib_shop", "spot": "shop_door", "arrive": "door"}, {"to": "convent", "spot": "convent_road", "arrive": "road"}, {"to": "fence", "spot": "fence_corner", "arrive": "corner"}, {"to": "popov_house", "spot": "popov_door", "arrive": "door"}]},
+  {"id": "home", "exits": [{"to": "street", "spot": "door", "arrive": "gorin_door"}]},
+  {"id": "agafya_room", "exits": [{"to": "street", "spot": "door", "arrive": "agafya_door"}]},
+  {"id": "leib_shop", "exits": [{"to": "street", "spot": "door", "arrive": "shop_door"}]},
+  {"id": "convent", "exits": [{"to": "street", "spot": "road", "arrive": "convent_road"}]},
+  {"id": "fence", "exits": [{"to": "street", "spot": "corner", "arrive": "fence_corner"}]},
+  {"id": "popov_house", "exits": [{"to": "street", "spot": "door", "arrive": "popov_door"}]},
+  {"id": "lidin_office", "exits": []},
+  {"id": "interrogation", "exits": []},
+  {"id": "street_1977", "exits": []}
 ]

@@ -14,13 +14,13 @@ namespace Game.Check
 
     /// <summary>
     /// Reads the Ink scripts line by line and finds what the Ink compiler cannot know about:
-    /// C2 to C6, C21 and C22 from section 12 of the data model.
+    /// C2 to C6, C21, C22 and C26 from section 12 of the data model.
     /// </summary>
     internal sealed class InkScan
     {
         private static readonly string[] KnownTags = { "id", "by", "pose", "sfx", "go", "play", "show", "hold" };
-        private static readonly string[] Views = { "reading", "pages", "charges", "indictment", "log" };
-        private const string Functions = "flag|seen|trust|decision|question|names|wrote|charge|set_flag|add_trust|observe|decide";
+        private static readonly string[] Views = { "reading", "pages", "log" };
+        private const string Functions = "flag|seen|trust|decision|question|names|wrote|marked|suspicion|empty_pages|set_flag|add_trust|observe|decide";
 
         private readonly IReadOnlyList<GameContent> _campaigns;
         private readonly GameContent _c;
@@ -29,10 +29,14 @@ namespace Game.Check
         private readonly HashSet<string> _knots = new HashSet<string>();
         private readonly List<InkText> _texts = new List<InkText>();
         private readonly List<MissingId> _missing = new List<MissingId>();
+        private readonly List<(string Place, string Spot, string Activity)> _walks = new List<(string, string, string)>();
         private string _draft;
 
         public IReadOnlyList<Problem> Problems => _found;
         public IReadOnlyList<InkText> Texts => _texts;
+
+        /// <summary>Where #go: sends somebody. C20 checks that the scene has the spot.</summary>
+        public IReadOnlyList<(string Place, string Spot, string Activity)> Walks => _walks;
         public IReadOnlyList<MissingId> Missing => _missing;
 
         // Where we are
@@ -226,19 +230,30 @@ namespace Game.Check
             foreach (var t in tags)
             {
                 if (!KnownTags.Contains(t.Name)) Error("C3", "unknown tag '#" + t.Name + "'");
-                if (t.Name == "by") Known("person", t.Value, _c.People.Keys);
+                if (t.Name == "by" && Known("person", t.Value, _c.People.Keys)) Present(t.Value);
                 if (t.Name == "show") Known("view", t.Value, Views);
                 if (t.Name == "go")
                 {
                     var go = t.Value.Split('@');
                     if (go.Length != 2 || go[1].Length == 0) Error("C4", "write #go:person@spot");
-                    else Known("person", go[0], _c.People.Keys);
+                    else if (Known("person", go[0], _c.People.Keys))
+                    {
+                        Present(go[0]);
+                        foreach (var a in ActivitiesOfKnot()) _walks.Add((a.Place, go[1], a.Id));
+                    }
                 }
             }
 
             foreach (Match m in Regex.Matches(text, @"<t=([^>]*)>")) Known("word", m.Groups[1].Value, _c.Terms.Keys, "C22");
             if (Regex.Matches(text, "<t=").Count != Regex.Matches(text, "</t>").Count) Error("C22", "a word to look up is <t=id>word</t>");
             return tags.Select(t => t.Name).ToList();
+        }
+
+        /// <summary>C26: in Unity somebody who is not listed would not be there to speak. Alexei always is.</summary>
+        private void Present(string person)
+        {
+            foreach (var a in ActivitiesOfKnot().Where(a => person != "alexei_gorin" && !a.With.Contains(person) && !a.Maybe.Contains(person)))
+                Error("C26", "'" + person + "' takes part, but activities.json does not list them in '" + a.Id + "'. Add them to with, or to maybe if they are there only sometimes");
         }
 
         // ---- Functions ----
@@ -254,7 +269,7 @@ namespace Game.Check
 
         private void Call(string name, string[] args)
         {
-            var count = name == "question" ? 0 : name == "add_trust" || name == "decide" ? 2 : 1;
+            var count = name == "question" || name == "suspicion" || name == "empty_pages" ? 0 : name == "add_trust" || name == "decide" ? 2 : 1;
             var strings = name == "add_trust" ? args.Take(1) : args;
             if ((count == 0 && args[0] != "") || (count > 0 && (args.Length != count || strings.Any(a => !Regex.IsMatch(a, "^\"[^\"]+\"$")))))
             {
@@ -268,7 +283,10 @@ namespace Game.Check
                 case "flag": case "set_flag": Known("flag", first, _c.Flags.Keys); break;
                 case "seen": case "wrote": Known("observation", first, _c.Observations.Keys); break;
                 case "names": Known("person", first, _c.People.Keys); break;
-                case "charge": Known("charge", first, _c.Charges.Keys); break;
+                case "marked":
+                    if (Known("person", first, _c.People.Keys) && _c.People[first].Limit == 0)
+                        Error("C4", "'" + first + "' has no limit in people.json, so marked is never true");
+                    break;
                 case "decision": Known("decision", first, _c.Decisions.Keys); break;
                 case "trust": Known("group", first, Enum.GetNames(typeof(TrustGroup))); break;
 
@@ -298,14 +316,13 @@ namespace Game.Check
         /// <summary>Checks a value that a question is compared with, as in { question(): - "OneChild": ... }</summary>
         private void Compare(string question, string value)
         {
-            var m = Regex.Match(question, @"\b(question|wrote|charge|decision)\s*\(\s*(?:""([^""]*)"")?");
+            var m = Regex.Match(question, @"\b(question|wrote|decision)\s*\(\s*(?:""([^""]*)"")?");
             if (!m.Success || value == "") return;
             IEnumerable<string> allowed = null;
             switch (m.Groups[1].Value)
             {
                 case "question": allowed = Enum.GetNames(typeof(Question)); break;
                 case "wrote": allowed = Enum.GetNames(typeof(Framing)); break;
-                case "charge": allowed = Enum.GetNames(typeof(ChargeStrength)); break;
                 case "decision": if (_c.Decisions.TryGetValue(m.Groups[2].Value, out var d)) allowed = d.Options; break;
             }
             if (allowed != null && !allowed.Contains(value))

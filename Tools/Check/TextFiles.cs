@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using Game.App;
 using Game.Core;
 
@@ -46,9 +47,20 @@ namespace Game.Check
             return c.People.Keys.Select(id => "person." + id)
                 .Concat(c.Places.Keys.Select(id => "place." + id))
                 .Concat(campaigns.SelectMany(x => x.Days).Select(d => "day." + d.Id).Distinct())
-                .Concat(c.Charges.Keys.Select(id => "charge." + id))
                 .Concat(c.Terms.Keys.Select(id => "term." + id))
-                .ToList();
+                .Concat(UiText.All)
+                .Concat(campaigns.SelectMany(StagePlan.SpotNames).Distinct())
+                .Concat(LayoutIds())
+                .Distinct().ToList();
+        }
+
+        /// <summary>A text in a UXML file that starts with # is the id of a row in ui.csv.</summary>
+        private static IEnumerable<string> LayoutIds()
+        {
+            var folder = Path.Combine(ContentFiles.FindProject(), "Assets", "UI");
+            if (!Directory.Exists(folder)) return new string[0];
+            return Directory.GetFiles(folder, "*.uxml", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal)
+                .SelectMany(f => Regex.Matches(File.ReadAllText(f), "text=\"#([^\"]+)\"").Cast<Match>()).Select(m => m.Groups[1].Value).Distinct().ToList();
         }
 
         public static List<string> AllIds(IReadOnlyList<GameContent> campaigns, InkScan scan) =>
@@ -69,6 +81,9 @@ namespace Game.Check
             if (behind.Count > 0)
                 problems.Add(new Problem("C15", release, $"story.csv is behind the Ink files in {behind.Count} lines, starting with '{behind[0].Id}'. "
                     + "Run: dotnet run --project Tools/Check -- text"));
+
+            var old = table.Rows.Values.Where(r => TextTable.HasOldSpelling(r.Ru)).ToList();
+            problems.AddRange(old.Select(r => new Problem("C15", true, "'" + r.Id + "' uses the old spelling (ѣ, і, ѳ, ѵ or a final ъ). The game uses modern spelling only")));
 
             var ids = AllIds(campaigns, scan);
             var noRu = ids.Where(id => table.Get(id, GameLanguage.Ru) == null).ToList();

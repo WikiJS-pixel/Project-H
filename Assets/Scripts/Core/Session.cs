@@ -36,7 +36,8 @@ namespace Game.Core
     /// <summary>One slot. Everything needed to return to the player's last choice.</summary>
     public sealed record SaveFile
     {
-        public const int CurrentVersion = 1;
+        /// <summary>2: the journal without charges. Version 1 told another story and cannot be continued.</summary>
+        public const int CurrentVersion = 2;
 
         public int Version { get; init; } = CurrentVersion;
         public string GameVersion { get; init; }

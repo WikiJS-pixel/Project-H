@@ -1,7 +1,12 @@
-// Values returned by trust()
+// Значения, которые возвращает trust()
 CONST COLD = 0
 CONST NEUTRAL = 1
 CONST WARM = 2
+
+// Значения, которые возвращает suspicion(): как читатели журнала смотрят на самого Алексея
+CONST CALM = 0
+CONST WATCHED = 1
+CONST DANGER = 2
 
 EXTERNAL flag(id)
 EXTERNAL seen(id)
@@ -10,13 +15,17 @@ EXTERNAL decision(id)
 EXTERNAL question()
 EXTERNAL names(person)
 EXTERNAL wrote(id)
-EXTERNAL charge(id)
+// О человеке прочитано достаточно, чтобы его тронули. Порог — limit в people.json.
+EXTERNAL marked(person)
+EXTERNAL suspicion()
+// Сколько вечеров Алексей не написал ни строчки.
+EXTERNAL empty_pages()
 EXTERNAL set_flag(id)
 EXTERNAL add_trust(group, delta)
 EXTERNAL observe(id)
 EXTERNAL decide(id, option)
 
-// Fallbacks, so that a writer can play any scene in Inky.
+// Заглушки, чтобы любую сцену можно было проиграть в Inky.
 === function flag(id)
 ~ return false
 === function seen(id)
@@ -31,8 +40,12 @@ EXTERNAL decide(id, option)
 ~ return false
 === function wrote(id)
 ~ return ""
-=== function charge(id)
-~ return "Weak"
+=== function marked(person)
+~ return false
+=== function suspicion()
+~ return CALM
+=== function empty_pages()
+~ return 0
 === function set_flag(id)
 ~ return
 === function add_trust(group, delta)

@@ -1,0 +1,93 @@
+/* Grey stage: no final art yet. The paper and ink colours are kept in one place for later. */
+:root {
+    --paper: rgb(226, 214, 190);
+    --ink: rgb(42, 36, 30);
+    --night: rgb(26, 23, 20);
+    --faded: rgb(150, 139, 120);
+    --stamp: rgb(158, 42, 34);
+}
+
+/* Start: a stand-in for the menu */
+.start {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--night);
+}
+
+.start-title {
+    font-size: 72px;
+    color: var(--paper);
+    margin-bottom: 48px;
+}
+
+.start-languages {
+    flex-direction: row;
+    margin-top: 48px;
+    margin-bottom: 48px;
+}
+
+.start-languages > .unity-button {
+    font-size: 28px;
+    margin-left: 12px;
+    margin-right: 12px;
+    padding: 12px 28px;
+}
+
+.start-languages > .chosen {
+    background-color: var(--paper);
+    color: var(--ink);
+}
+
+.start-button {
+    font-size: 32px;
+    min-width: 360px;
+    margin-bottom: 16px;
+    padding: 14px 28px;
+}
+
+/* How to walk: a stand-in as well */
+.walk-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    align-items: center;
+}
+
+.walk-text {
+    font-size: 22px;
+    color: var(--faded);
+}
+
+.start-hint {
+    font-size: 22px;
+    color: var(--faded);
+}
+
+/* Problem: broken files */
+.problem {
+    flex-grow: 1;
+    padding: 64px;
+    background-color: var(--paper);
+}
+
+.problem-title {
+    font-size: 48px;
+    color: var(--stamp);
+    margin-bottom: 32px;
+}
+
+.problem-line {
+    font-size: 26px;
+    color: var(--ink);
+    white-space: normal;
+    margin-bottom: 8px;
+}
+
+.problem-hint {
+    font-size: 22px;
+    color: var(--ink);
+    white-space: normal;
+    margin-top: 32px;
+}

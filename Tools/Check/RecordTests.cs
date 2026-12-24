@@ -4,7 +4,7 @@ using Game.Core;
 
 namespace Game.Check
 {
-    /// <summary>Tests for what reaches 1919: the pages, the question, the reading, the charges and the journal.</summary>
+    /// <summary>Tests for what reaches 1919: the pages, the question, the reading, what the readers gather and the journal.</summary>
     internal static class RecordTests
     {
         // ---- The tiny world ----
@@ -20,12 +20,11 @@ namespace Game.Check
                 Person("olga", PersonGroup.Child),
                 Person("trupp", PersonGroup.Servant),
                 Person("demidova", PersonGroup.Servant),
-                Person("senka", PersonGroup.Other),
+                new PersonDef("senka", PersonGroup.Other, VoiceStyle.Plain, false, 2),
                 Person("lidin", PersonGroup.Other)
             }, x => x.Id),
             new Dictionary<string, FlagDef>(),
             new Dictionary<string, DecisionDef>(),
-            Map(new[] { new ChargeDef("war"), new ChargeDef("escape", true) }, x => x.Id),
             Map(new[]
             {
                 new ObservationDef("maria_asks", "one", new[] { "maria" }),
@@ -33,10 +32,10 @@ namespace Game.Check
                 new ObservationDef("trupp_waits", "one", new[] { "trupp" }),
                 new ObservationDef("demidova_works", "one", new[] { "demidova" }),
                 new ObservationDef("senka_jokes", "one", new[] { "senka" }),
-                new ObservationDef("war_1", "one", new[] { "nicholas" }, "war"),
-                new ObservationDef("war_2", "one", new[] { "nicholas" }, "war"),
-                new ObservationDef("war_3", "one", new[] { "nicholas" }, "war"),
-                new ObservationDef("letter", "one", new[] { "nicholas" }, "escape")
+                new ObservationDef("war_1", "one", new[] { "nicholas" }),
+                new ObservationDef("war_2", "one", new[] { "nicholas" }),
+                new ObservationDef("war_3", "one", new[] { "nicholas" }),
+                new ObservationDef("letter", "one", new[] { "nicholas" }, true)
             }, x => x.Id),
             Map(new[]
             {
@@ -55,7 +54,7 @@ namespace Game.Check
             WhichQuestion();
             WhatHeReads();
             WhatWasWritten();
-            TheCharges();
+            WhatTheReadersGather();
             TheJournal();
         }
 
@@ -105,7 +104,7 @@ namespace Game.Check
                 E("maria_asks", Framing.Record), E("olga_reads", Framing.Explain), E("senka_jokes", Framing.Record)).Reading;
             Test.Is(all.Harsh.Observation == "war_1", "he reads the first accusation of Nicholas");
             Test.Is(all.Child.Observation == "olga_reads", "he reads the last entry about a child");
-            Test.Is(all.Third.Observation == "letter", "he reads what rests on the forged letters");
+            Test.Is(all.Third.Observation == "senka_jokes", "then he reads about somebody outside the family");
 
             Test.Is(Written(E("maria_asks", Framing.Explain), E("olga_reads", Framing.Accuse)).Reading.Child.Observation == "maria_asks",
                 "he prefers an entry that does not accuse the child");
@@ -113,11 +112,11 @@ namespace Game.Check
 
             var noChild = Written(E("war_1", Framing.Accuse), E("war_2", Framing.Record), E("senka_jokes", Framing.Record)).Reading;
             Test.Is(noChild.Child == null, "no child: he turns to an empty line");
-            Test.Is(noChild.Third.Observation == "senka_jokes", "without forged evidence, the third is the last one left");
+            Test.Is(noChild.Third.Observation == "senka_jokes", "a guard comes before what is left about the family");
 
             Test.Is(Written(E("war_1", Framing.Explain)).Reading.Harsh == null, "an explanation is not harsh");
-            var forgedHarsh = Written(E("letter", Framing.Accuse)).Reading;
-            Test.Is(forgedHarsh.Harsh.Observation == "letter" && forgedHarsh.Third == null, "he never reads the same entry twice");
+            var onlyOne = Written(E("letter", Framing.Accuse)).Reading;
+            Test.Is(onlyOne.Harsh.Observation == "letter" && onlyOne.Third == null, "he never reads the same entry twice");
         }
 
         private static void WhatWasWritten()
@@ -128,22 +127,31 @@ namespace Game.Check
             Test.Is(record.Wrote("war_2") == null, "Wrote knows what is not there");
         }
 
-        private static void TheCharges()
+        private static void WhatTheReadersGather()
         {
-            Test.Is(War() == ChargeStrength.Empty, "no evidence");
-            Test.Is(War(E("war_1", Framing.Explain), E("war_2", Framing.Explain), E("war_3", Framing.Explain)) == ChargeStrength.Empty, "explanations prove nothing");
-            Test.Is(War(E("war_1", Framing.Record)) == ChargeStrength.Weak, "one fact is weak");
-            Test.Is(War(E("war_1", Framing.Accuse)) == ChargeStrength.Weak, "one accusation is weak");
-            Test.Is(War(E("war_1", Framing.Record), E("war_2", Framing.Record)) == ChargeStrength.Weak, "two facts are weak");
-            Test.Is(War(E("war_1", Framing.Record), E("war_2", Framing.Record), E("war_3", Framing.Record)) == ChargeStrength.Stands, "three facts stand");
-            Test.Is(War(E("war_1", Framing.Accuse), E("war_2", Framing.Record)) == ChargeStrength.Stands, "an accusation and a fact stand");
-            Test.Is(War(E("letter", Framing.Accuse), E("maria_asks", Framing.Accuse)) == ChargeStrength.Empty, "other entries do not count");
+            Test.Is(Senka(Framing.Accuse) == 2 && Senka(Framing.Record) == 1 && Senka(Framing.Explain) == -1, "a hostile entry counts 2, a dry one 1, a humane one takes 1 away");
+            var hostile = Seen(E("senka_jokes", Framing.Accuse));
+            Test.Is(Reader.Marked(hostile, "senka", World), "enough has been read about Senka");
+            Test.Is(!Reader.Marked(Unread(E("senka_jokes", Framing.Accuse)), "senka", World), "a page nobody has read yet harms nobody");
+            Test.Is(Reader.Marked(hostile with { Pages = hostile.Pages.Select(p => p with { Torn = true }).ToList() }, "senka", World), "tearing out a page that was read is too late");
+            Test.Is(!Reader.Marked(Seen(E("maria_asks", Framing.Accuse)), "maria", World), "a person without a limit is never marked");
 
-            var quoted = Charges.Quoted(new[] { E("war_1", Framing.Explain), E("war_2", Framing.Record), E("letter", Framing.Accuse), E("war_3", Framing.Accuse) }, "war", World);
-            Test.Is(string.Join(" ", quoted.Select(e => e.Observation)) == "war_2 war_3", "the indictment quotes what supports the charge, in order");
+            Test.Is(Reader.Doubt(Seen(E("maria_asks", Framing.Explain)), World) == 1, "a humane entry makes Alexei a little suspect");
+            Test.Is(Reader.Doubt(Seen(E("maria_asks", Framing.Accuse)), World) == 0, "hostile words about somebody the journal cannot harm earn nothing");
+            Test.Is(Reader.Doubt(hostile, World) == -1, "informing on somebody it can harm makes him look reliable");
+            Test.Is(Reader.Doubt(Seen(), World) == 4, "an empty page is noticed");
+            Test.Is(!Reader.Marked(hostile with { Day = "one" }, "senka", World), "words have no consequences on the day they are written");
+            var silent = Seen(E("maria_asks", Framing.Record)) with { Observed = new[] { "maria_asks", "letter" } };
+            Test.Is(Reader.Doubt(silent, World) == 2, "silence about something everybody knows is noticed more than a kind word");
+            Test.Is(Reader.Doubt(silent with { Pages = silent.Pages.Select(p => p with { Read = false }).ToList() }, World) == 0, "but only when the page is read");
+            Test.Is(Reader.Doubt(State(null, Page(torn: true)), World) == 2, "a torn page is noticed at once");
+            Test.Is(Reader.Doubt(silent with { Trust = new Dictionary<TrustGroup, int> { [TrustGroup.Lidin] = 1 } }, World) == 1, "Lidin's trust protects him");
+            Test.Is(Reader.Of(State(null, Page(torn: true)), World) == Suspicion.Calm, "one torn page is not enough");
+            Test.Is(Reader.Of(State(null, Page(torn: true), Page(torn: true), Page(torn: true)), World) == Suspicion.Watched, "three are");
+            Test.Is(Reader.Of(State(null, Enumerable.Repeat(Page(torn: true), 7).ToArray()), World) == Suspicion.Danger, "seven are dangerous");
 
             var state = State(null, Page(), Page(torn: true, copied: true));
-            Test.Is(Charges.InFile(state).Count == 1, "a torn page no longer supports a charge while the File is written");
+            Test.Is(Reader.InFile(state).Count == 1, "a torn page is no longer in the journal while it is written");
         }
 
         private static void TheJournal()
@@ -175,7 +183,9 @@ namespace Game.Check
         private static Question Asks(params string[] observations) =>
             Written(observations.Select(o => E(o, Framing.Record)).ToArray()).Question;
 
-        private static ChargeStrength War(params FileEntry[] entries) => Charges.Strength(entries, "war", World);
+        private static GameState Unread(params FileEntry[] entries) => State(null, new FilePage("one", entries) { Sealed = true });
+        private static GameState Seen(params FileEntry[] entries) => State(null, new FilePage("one", entries) { Sealed = true, Read = true });
+        private static int Senka(Framing framing) => Reader.Weight(Seen(E("senka_jokes", framing)), "senka", World);
 
         private static DayDef Day(string id) => new DayDef(id, new[] { new PhaseDef(PhaseKind.CaseFile) });
 

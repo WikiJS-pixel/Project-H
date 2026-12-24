@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="DayCard.uss" />
+    <!-- Between two days: the date in both calendars, on black. -->
+    <ui:VisualElement name="day-card" class="day-card" picking-mode="Ignore">
+        <ui:Label name="date" class="day-card-date" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

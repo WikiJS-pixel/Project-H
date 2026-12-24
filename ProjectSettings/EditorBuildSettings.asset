@@ -6,6 +6,48 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Game.unity
+    guid: dbc2c51744ca56f4c8766eb57c60d1a5
+  - enabled: 1
+    path: Assets/Scenes/Places/agafya_room.unity
+    guid: 4857327728e10804d90c482584265e6b
+  - enabled: 1
+    path: Assets/Scenes/Places/convent.unity
+    guid: 554bc1f965517814285d6e51b555c8f1
+  - enabled: 1
+    path: Assets/Scenes/Places/fence.unity
+    guid: 785f724f60fdd114ba352b63dd976891
+  - enabled: 1
+    path: Assets/Scenes/Places/guardroom.unity
+    guid: cb008a7ab876f45408c2a910524c52b8
+  - enabled: 1
+    path: Assets/Scenes/Places/home.unity
+    guid: 8d7fb66904be4ce40b179ad88f2043fa
+  - enabled: 1
+    path: Assets/Scenes/Places/interrogation.unity
+    guid: d64e8b49306079a47bbeca0c9d2c5163
+  - enabled: 1
+    path: Assets/Scenes/Places/leib_shop.unity
+    guid: 2db0e594fbbad99479854db34737bca5
+  - enabled: 1
+    path: Assets/Scenes/Places/lidin_office.unity
+    guid: eabe6eb0f0936eb4faf8466269f59121
+  - enabled: 1
+    path: Assets/Scenes/Places/popov_house.unity
+    guid: 904df9047e49c8141972d0a8ddbea869
+  - enabled: 1
+    path: Assets/Scenes/Places/street.unity
+    guid: 0a6e45c6ee5305f49a0cc0a9668b4a56
+  - enabled: 1
+    path: Assets/Scenes/Places/street_1977.unity
+    guid: 8679e50af842daa4aa62364417bad1be
+  - enabled: 1
+    path: Assets/Scenes/Places/upper_floor.unity
+    guid: 2d68fa9fdba63b14ab75ac81ef369eb7
+  - enabled: 1
+    path: Assets/Scenes/Places/yard.unity
+    guid: e0680025c5c90a542857657dc356e4e5
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
   m_configObjects:
