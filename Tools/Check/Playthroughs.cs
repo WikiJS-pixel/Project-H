@@ -104,8 +104,9 @@ namespace Game.Check
                 if (!t.Suspicions.ContainsKey(x))
                     problems.Add(new Problem("C24", strict, $"{name}: Alexei never ends as '{x}'"));
 
-            // C25: no single way of writing may be safe for everybody.
-            foreach (var style in t.Styles.Where(x => x.Key != Pen.Balanced && x.Value[3] * 2 > x.Value[0]))
+            // C25: no single way of writing may be safe for everybody. The limit is half of the games, and a little more,
+            // because each style is played only some 270 times and the share swings by 3 in a hundred.
+            foreach (var style in t.Styles.Where(x => x.Key != Pen.Balanced && x.Value[3] * 100 > x.Value[0] * 55))
                 problems.Add(new Problem("C25", strict, $"{name}: a player who writes as '{style.Key}' harms nobody and is in no danger in {Percent(style.Value[3], style.Value[0])} of the games"));
 
             // But somebody who weighs every line must have a way through.

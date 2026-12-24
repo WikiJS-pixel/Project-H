@@ -201,30 +201,21 @@ namespace Game.Check
         private void ShowView(string view)
         {
             var s = _session.State;
-            var record = new SurvivingRecord(s, _c);
-            switch (view)
+            var sheets = RecordPlan.Sheets(s, _c);
+            if (view == "reading")
+                foreach (var mark in RecordPlan.Reading(s, _c))
+                    Console.WriteLine(sheets.Count > 0 && mark.Line < sheets[mark.Sheet].Lines.Count ? "      \"" + Text(sheets[mark.Sheet].Lines[mark.Line].TextId) + "\""
+                        : L("      (He turns to an empty line, and waits.)", "      (Он открывает пустую строку и ждёт.)"));
+            else
             {
-                case "reading":
-                    // Only a missing entry about a child is shown, as an empty line. The others are simply not read.
-                    if (record.Reading.Harsh != null) Console.WriteLine("      \"" + Entry(record.Reading.Harsh) + "\"");
-                    Console.WriteLine(record.Reading.Child == null
-                        ? L("      (He turns to an empty line, and waits.)", "      (Он открывает пустую строку и ждёт.)")
-                        : "      \"" + Entry(record.Reading.Child) + "\"");
-                    if (record.Reading.Third != null) Console.WriteLine("      \"" + Entry(record.Reading.Third) + "\"");
-                    break;
-                case "pages":
-                    foreach (var p in record.Pages)
-                    {
-                        var kind = p.Source == PageSource.TornStub ? L("a torn-out page", "вырванная страница") : p.Source == PageSource.LidinCopy ? L("Lidin's copy", "копия Лидина") : L("the page", "страница");
-                        Console.WriteLine($"      {Name("day." + p.Day, p.Day)}, {kind}:" + (p.Entries.Count == 0 ? L(" empty", " пусто") : ""));
-                        foreach (var e in p.Entries) Console.WriteLine("        \"" + Entry(e) + "\"");
-                    }
-                    if (record.Pages.Count == 0) Console.WriteLine(L("      (Nothing survived.)", "      (Ничего не сохранилось.)"));
-                    break;
-                case "log":
-                    foreach (var key in new[] { "first_log", "last_log" })
-                        if (s.Decisions.TryGetValue(key, out var v)) Console.WriteLine(L("      Log: ", "      Журнал: ") + v);
-                    break;
+                foreach (var p in sheets)
+                {
+                    var kind = p.Kind == SheetKind.Stub ? L("a torn-out page", "вырванная страница") : p.Kind == SheetKind.Book ? L("the page", "страница") : L("Lidin's copy", "копия Лидина");
+                    Console.WriteLine($"      {Name("day." + p.Day, p.Day)}, {kind}:" + (p.Kind != SheetKind.Stub && p.Lines.Count == 0 ? L(" empty", " пусто") : ""));
+                    foreach (var line in p.Lines) Console.WriteLine((line.IsTicked ? "      v " : "        ") + "\"" + Text(line.TextId) + "\"");
+                    if (p.LastLineId != null) Console.WriteLine("        " + Text(p.LastLineId));
+                }
+                if (sheets.Count == 0) Console.WriteLine(L("      (Nothing survived.)", "      (Ничего не сохранилось.)"));
             }
         }
 

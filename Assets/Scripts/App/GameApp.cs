@@ -40,6 +40,7 @@ namespace Game.App
         private StartView _start;
         private DialogueView _talk;
         private JournalView _journal;
+        private HandsView _hands;
         private VisualElement _hint;
         private VisualElement _notice;
         private TalkKeys _keys;
@@ -116,8 +117,11 @@ namespace Game.App
             _stage.Open(_data.Person, new PromptLayer(_world.rootVisualElement, _data.Layout("Prompt"), Text), _talk);
             _control.IsInterface = _loop.IsInterface = IsInterface;
             _control.PressTwice = _settings.PressTwice;
-            _journal = new JournalView(_screens.rootVisualElement, _data.Layout("Journal"), _data.Layout("Choice"), Text) { PressTwice = _settings.PressTwice };
-            _loop.Open(story.storyJson, Session, Text, curtain, _talk, _journal);
+            _journal = new JournalView(_screens.rootVisualElement, _data.Layout("Journal"), _data.Layout("Page"), _data.Layout("Choice"), Text) { PressTwice = _settings.PressTwice };
+            _hands = new HandsView(_dialogue.rootVisualElement, _data.Layout, Text) { PressTwice = _settings.PressTwice };
+            var record = new RecordView(_dialogue.rootVisualElement, _data.Layout("Record"), _data.Layout("Page"), _data.Layout("Choice"), Text);
+            var notebook = new NotebookView(_dialogue.rootVisualElement, _data.Layout("Notebook"), Text);
+            _loop.Open(story.storyJson, Session, Text, curtain, _talk, _journal, _hands, record, notebook);
             _loop.Reached += Save;
             _loop.Ended += ShowStart;
 
@@ -156,7 +160,7 @@ namespace Game.App
 
             // The key left of 1: ` on an English keyboard, Ё on a Russian one.
             if (_panel != null && Keyboard.current.backquoteKey.wasPressedThisFrame) _panel.Toggle();
-            if (Keyboard.current.escapeKey.wasPressedThisFrame && IsPlaying) Pause();
+            if (Keyboard.current.escapeKey.wasPressedThisFrame && IsPlaying && !_loop.CloseNotebook()) Pause();
         }
 
         // ---- The first screen and the saves ----
@@ -257,6 +261,7 @@ namespace Game.App
                 _control.PressTwice = value;
                 _talk.PressTwice = value;
                 _journal.PressTwice = value;
+                _hands.PressTwice = value;
                 _start.PressTwice = value;
                 Remember(_settings with { PressTwice = value });
             }

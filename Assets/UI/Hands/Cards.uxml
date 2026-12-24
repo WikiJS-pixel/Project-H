@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Hands.uss" />
+    <!-- The code deals the cards on the table, and writes what the player should do now. -->
+    <ui:VisualElement name="cards">
+        <ui:VisualElement name="table" class="hands-table card-table">
+            <ui:Label text="#cards.rule" class="card-note card-rule" picking-mode="Ignore" />
+            <ui:Label name="moment" class="card-note card-moment" picking-mode="Ignore" />
+            <ui:Label name="her-tricks" class="card-note card-her-tricks" picking-mode="Ignore" />
+            <ui:Label name="my-tricks" class="card-note card-my-tricks" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:Label text="#hands.cards" class="hands-keys" />
+    </ui:VisualElement>
+</ui:UXML>

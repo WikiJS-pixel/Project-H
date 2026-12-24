@@ -48,7 +48,7 @@ namespace Game.App
 
         /// <summary>Whether a pencil tick stands against this line: Lidin passed it on, because it speaks against somebody the readers can reach.</summary>
         public static bool IsTicked(FilePage page, FileEntry entry, GameState s, GameContent c) =>
-            s.Done.Contains(TicksShownIn) && page.Read && entry.Framing != Framing.Explain
+            (s.Done.Contains(TicksShownIn) || s.Running == TicksShownIn) && page.Read && entry.Framing != Framing.Explain
             && c.Observations[entry.Observation].About.Any(p => c.People[p].Limit > 0);
     }
 }

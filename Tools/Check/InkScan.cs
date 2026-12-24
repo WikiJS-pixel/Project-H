@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Game.Core;
+using Game.Screens;
 
 namespace Game.Check
 {
@@ -19,7 +20,7 @@ namespace Game.Check
     internal sealed class InkScan
     {
         private static readonly string[] KnownTags = { "id", "by", "pose", "sfx", "go", "play", "show", "hold" };
-        private static readonly string[] Views = { "reading", "pages", "log" };
+        private static readonly string[] Views = { "reading", "pages" };
         private const string Functions = "flag|seen|trust|decision|question|names|wrote|marked|suspicion|empty_pages|set_flag|add_trust|observe|decide";
 
         private readonly IReadOnlyList<GameContent> _campaigns;
@@ -232,6 +233,7 @@ namespace Game.Check
                 if (!KnownTags.Contains(t.Name)) Error("C3", "unknown tag '#" + t.Name + "'");
                 if (t.Name == "by" && Known("person", t.Value, _c.People.Keys)) Present(t.Value);
                 if (t.Name == "show") Known("view", t.Value, Views);
+                if (t.Name == "play") Known("work for the hands", t.Value, HandWork.Names);
                 if (t.Name == "go")
                 {
                     var go = t.Value.Split('@');

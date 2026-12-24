@@ -26,6 +26,9 @@ namespace Game.App
         private Curtain _curtain;
         private DialogueView _dialogue;
         private JournalView _journal;
+        private HandsView _hands;
+        private RecordView _record;
+        private NotebookView _notebook;
         private GameText _text;
         private TalkKeys _keys;
         private Session _session;
@@ -45,13 +48,16 @@ namespace Game.App
         /// <summary>The last scene is over.</summary>
         public event Action Ended;
 
-        public void Open(string storyJson, Session any, GameText text, Curtain curtain, DialogueView dialogue, JournalView journal)
+        public void Open(string storyJson, Session any, GameText text, Curtain curtain, DialogueView dialogue, JournalView journal, HandsView hands, RecordView record, NotebookView notebook)
         {
             _player = new ActivityPlayer(storyJson, any);
             _text = text;
             _curtain = curtain;
             _dialogue = dialogue;
             _journal = journal;
+            _hands = hands;
+            _record = record;
+            _notebook = notebook;
             _stage.Used += use => _used = use;
             _control.enabled = false;
             _keys = new TalkKeys();
@@ -77,6 +83,9 @@ namespace Game.App
             _control.enabled = false;
             _dialogue.Close();
             _stage.EndTalk();
+            _hands.Close();
+            _record.Close();
+            _notebook.Close();
             _journal.Close();
             _curtain.Shut();
             _places.Leave();
@@ -181,8 +190,28 @@ namespace Game.App
         {
             _used = null;
             _control.enabled = true;
-            while (_used == null) yield return null;
+            while (_used == null)
+            {
+                yield return null;
+                if (_used == null && _keys.Read().Note) yield return LookThroughNotebook();
+            }
             _control.enabled = false;
+        }
+
+        private IEnumerator LookThroughNotebook()
+        {
+            _control.enabled = false;
+            _notebook.Open(_session.State, _session.Content);
+            while (_notebook.IsOpen) { yield return null; if (_notebook.IsOpen) _notebook.Tick(_keys.Read()); }
+            _control.enabled = true;
+        }
+
+        /// <summary>For Esc. Returns whether there was anything to close.</summary>
+        public bool CloseNotebook()
+        {
+            var wasOpen = _notebook.IsOpen;
+            _notebook.Close();
+            return wasOpen;
         }
 
         private IEnumerator Talk()
@@ -191,6 +220,7 @@ namespace Game.App
             _talking = true;
             _repeat = Array.Empty<string>();
             _dialogue.Open(before);
+            if (_player.LastPlay != null) _hands.Restore(_player.LastPlay);
             _stage.LookAt(_session.Content.Activities[_session.State.Running].With.FirstOrDefault());
             while (true)
             {
@@ -199,10 +229,13 @@ namespace Game.App
                     if (line.Speaker != null) _stage.Bring(line.Speaker);
                     if (line.Go != null) Walk(line.Go);
                     if (line.Id == null || _skipping) continue;
+                    if (line.Play != null) _hands.Open(line.Play);
 
                     _stage.LookAt(line.Speaker);
-                    _dialogue.Say(line, _stage.IsSeen(line.Speaker));
+                    _dialogue.Say(line, !_hands.IsOpen && _stage.IsSeen(line.Speaker));
                     while (!_dialogue.IsRead && !_skipping) { yield return null; _dialogue.Tick(_keys.Read(), Time.unscaledDeltaTime); }
+                    if (_hands.IsOpen && !_hands.IsDone) yield return UseHands();
+                    if (line.Show != null && !_skipping) yield return ShowRecord(line.Show);
                 }
 
                 var options = _player.Options();
@@ -217,7 +250,26 @@ namespace Game.App
             }
             _talking = _skipping = false;
             _dialogue.Close();
+            _hands.Close();
             _stage.EndTalk();
+        }
+
+        /// <summary>The line has been read, and now the hands do their part. The picture stays for the lines that follow.</summary>
+        private IEnumerator UseHands()
+        {
+            _dialogue.StepAside(true);
+            while (!_hands.IsDone && !_skipping) { yield return null; _hands.Tick(_keys.Read(), Time.unscaledDeltaTime); }
+            _dialogue.StepAside(false);
+        }
+
+        /// <summary>The journal itself comes on the table. The line that asked for it has been read.</summary>
+        private IEnumerator ShowRecord(string view)
+        {
+            _dialogue.StepAside(true);
+            _record.Open(view, _session.State, _session.Content);
+            while (!_record.IsDone && !_skipping) { yield return null; if (!_record.IsDone) _record.Tick(_keys.Read(), Time.unscaledDeltaTime); }
+            _record.Close();
+            _dialogue.StepAside(false);
         }
 
         /// <summary>person@spot</summary>

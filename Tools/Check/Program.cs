@@ -39,6 +39,7 @@ namespace Game.Check
             TextTests.Run();
             ShellTests.Run();
             WalkTests.Run();
+            HandTests.Run();
             Console.WriteLine($"{Test.Passed} tests passed, {Test.Failed} failed.");
 
             // Each part needs the one before it.

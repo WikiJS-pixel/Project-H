@@ -93,6 +93,9 @@ namespace Game.Screens
             Refresh();
         }
 
+        /// <summary>Steps aside while Alexei does something with his hands. Nothing that has been said is forgotten.</summary>
+        public void StepAside(bool aside) => _root.style.display = aside ? DisplayStyle.None : DisplayStyle.Flex;
+
         /// <param name="isSeen">Whether the speaker is on screen. If not, his words go to the bottom, with his name.</param>
         public void Say(Line line, bool isSeen)
         {

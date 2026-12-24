@@ -96,6 +96,7 @@ namespace Game.Check
                 }
                 JournalTests.RunOnTheGame(loaded.Content, auto, loaded.Text);
                 SaveTests.RunOnTheGame(loaded.Content, auto);
+                ShowTests.RunOnTheGame(loaded.Content, auto, loaded.Text);
                 Test.Is(new SaveJson().Same(auto.PlayTo(loaded.Content.Days[6].Id, 7), auto.PlayTo(loaded.Content.Days[6].Id, 7)), "the same seed plays the same game");
             }
 

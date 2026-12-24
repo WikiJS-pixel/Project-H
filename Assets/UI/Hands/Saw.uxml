@@ -1,0 +1,25 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Hands.uss" />
+    <ui:VisualElement name="saw">
+        <ui:VisualElement class="hands-table saw-yard">
+            <ui:VisualElement class="saw-leg saw-leg-left" />
+            <ui:VisualElement class="saw-leg saw-leg-right" />
+            <ui:VisualElement name="dust" class="saw-dust" />
+            <ui:VisualElement class="saw-log">
+                <ui:VisualElement name="cut" class="saw-cut" />
+                <ui:VisualElement class="saw-ring saw-ring-1" />
+                <ui:VisualElement class="saw-ring saw-ring-2" />
+                <ui:VisualElement class="saw-ring saw-ring-3" />
+            </ui:VisualElement>
+            <!-- The blade carries both handles and both hands with it. -->
+            <ui:VisualElement name="blade" class="saw-blade">
+                <ui:VisualElement class="saw-sleeve saw-sleeve-nicholas" />
+                <ui:VisualElement class="saw-sleeve saw-sleeve-alexei" />
+                <ui:VisualElement class="saw-handle saw-handle-nicholas" />
+                <ui:VisualElement class="saw-handle saw-handle-alexei" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="keys-hold" text="#hands.saw" class="hands-keys" />
+        <ui:Label name="keys-press" text="#hands.saw_press" class="hands-keys" />
+    </ui:VisualElement>
+</ui:UXML>

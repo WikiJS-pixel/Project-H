@@ -13,11 +13,20 @@ namespace Game.App
             StartBack = "start.back", StartWhich = "start.which", StartFull = "start.full", StartGame = "start.game", StartDeveloperGame = "start.developer_game",
             StartFinished = "start.finished", StartSaved = "start.saved", SaveBroken = "save.broken", SaveOlder = "save.older", SaveNewer = "save.newer";
 
+        public const string CardJack = "card.jack", CardQueen = "card.queen", CardKing = "card.king", CardAce = "card.ace",
+            CardsLead = "cards.lead", CardsBeat = "cards.beat", CardsCannotBeat = "cards.cannot_beat", CardsITake = "cards.i_take", CardsSheTakes = "cards.she_takes",
+            CardsMyTricks = "cards.my_tricks", CardsHerTricks = "cards.her_tricks";
+
+        public const string RecordCopy = "record.copy", RecordCopyOfTorn = "record.copy_of_torn", RecordSignature = "record.signature", RecordNothing = "record.nothing",
+            RecordPutAway = "record.put_away", NotebookEmpty = "notebook.empty";
+
         public static readonly string[] All =
         {
             Title, End, JournalToday, JournalNothing, JournalFull, JournalWords, JournalBack, JournalClose, JournalEarlier, JournalTorn, JournalTear, JournalLater,
             StartResume, StartNew, StartErase, StartFolder, StartQuit, StartBack, StartWhich, StartFull, StartGame, StartDeveloperGame, StartFinished, StartSaved,
-            SaveBroken, SaveOlder, SaveNewer
+            SaveBroken, SaveOlder, SaveNewer,
+            CardJack, CardQueen, CardKing, CardAce, CardsLead, CardsBeat, CardsCannotBeat, CardsITake, CardsSheTakes, CardsMyTricks, CardsHerTricks,
+            RecordCopy, RecordCopyOfTorn, RecordSignature, RecordNothing, RecordPutAway, NotebookEmpty
         };
     }
 }

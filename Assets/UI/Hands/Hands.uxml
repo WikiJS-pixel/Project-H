@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Hands.uss" />
+    <!-- The frame. The code puts Saw or Cards on the stage. Below it there is room for the words of the talk. -->
+    <ui:VisualElement name="hands" class="hands">
+        <ui:VisualElement name="stage" />
+        <ui:Label name="skip" text="#hands.skip" class="hands-skip" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -45,6 +45,7 @@ namespace Game.Check
         {
             var c = campaigns[0];
             return c.People.Keys.Select(id => "person." + id)
+                .Concat(c.Activities.Values.SelectMany(a => a.With).Distinct().Select(StagePlan.NoteOf))
                 .Concat(c.Places.Keys.Select(id => "place." + id))
                 .Concat(campaigns.SelectMany(x => x.Days).Select(d => "day." + d.Id).Distinct())
                 .Concat(c.Terms.Keys.Select(id => "term." + id))

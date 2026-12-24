@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Record.uss" />
+    <!-- The same page as in the evening, now in other hands. -->
+    <ui:VisualElement name="record" class="record">
+        <ui:VisualElement class="record-table">
+            <ui:VisualElement class="record-side">
+                <ui:Label name="title" class="record-title" />
+                <ui:Label name="day" class="record-day" />
+                <ui:VisualElement name="items" class="record-items" />
+            </ui:VisualElement>
+            <ui:VisualElement name="place-for-page" class="record-page" />
+        </ui:VisualElement>
+        <ui:Label name="keys-read" text="#record.keys_read" class="journal-keys" />
+        <ui:Label name="keys-turn" text="#record.keys_turn" class="journal-keys" />
+    </ui:VisualElement>
+</ui:UXML>

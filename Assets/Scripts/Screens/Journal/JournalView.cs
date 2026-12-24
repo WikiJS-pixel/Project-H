@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using Game.App;
 using Game.Core;
@@ -12,12 +11,10 @@ namespace Game.Screens
     /// </summary>
     public sealed class JournalView
     {
-        private const long DryAfter = 60;   // ms. The wet line must be drawn once before it can appear.
-
         private readonly GameText _text;
-        private readonly VisualElement _root, _page;
-        private readonly Label _title, _question, _date;
-        private readonly List<(Label Words, VisualElement Tick)> _lines;
+        private readonly VisualElement _root;
+        private readonly Label _title, _question;
+        private readonly PageView _page;
         private readonly ChoiceRows _rows;
         private JournalDesk _desk;
 
@@ -26,16 +23,14 @@ namespace Game.Screens
         /// <summary>The player has closed the journal for tonight.</summary>
         public bool IsClosed => _desk == null || _desk.IsClosed;
 
-        public JournalView(VisualElement layer, VisualTreeAsset layout, VisualTreeAsset rowLayout, GameText text)
+        public JournalView(VisualElement layer, VisualTreeAsset layout, VisualTreeAsset pageLayout, VisualTreeAsset rowLayout, GameText text)
         {
             _text = text;
             _root = layout.Instantiate().Q<VisualElement>("journal");
             Localizer.Bind(_root, text);
             _title = _root.Q<Label>("title");
             _question = _root.Q<Label>("question");
-            _page = _root.Q<VisualElement>("page");
-            _date = _root.Q<Label>("date");
-            _lines = _root.Query<VisualElement>(className: "journal-line").ToList().Select(l => (l.Q<Label>("words"), l.Q<VisualElement>("tick"))).ToList();
+            _page = new PageView(_root.Q<VisualElement>("place-for-page"), pageLayout, text);
             _rows = new ChoiceRows(_root.Q<VisualElement>("items"), rowLayout);
             _text.Changed += Refresh;
             layer.Add(_root);
@@ -77,10 +72,7 @@ namespace Game.Screens
             var before = _desk.Page.Entries.Count;
             _desk.Follow(state);
             Ask();
-            if (_desk.Page.Entries.Count <= before) return;
-            var line = _lines[_desk.Page.Entries.Count - 1].Words;
-            line.AddToClassList("wet");
-            line.schedule.Execute(() => line.RemoveFromClassList("wet")).StartingIn(DryAfter);
+            if (_desk.Page.Entries.Count > before) _page.Wet(_desk.Page.Entries.Count - 1);
         }
 
         private void Ask()
@@ -96,16 +88,8 @@ namespace Game.Screens
             _title.text = title == null ? "" : _text.Plain(title);
             _rows.Draw(_desk.Items.Select(i => _text.Plain(i.TextId)).ToList(), _text.Get(PressTwice ? "prompt.twice" : "prompt.hold"));
 
-            var page = _desk.Page;
-            _date.text = _text.Get("day." + page.Day);
-            _question.text = _desk.Looked != null ? _text.Get(UiText.JournalWords) : page.Torn ? _date.text : "";
-            _page.EnableInClassList("torn", page.Torn);
-            for (var i = 0; i < _lines.Count; i++)
-            {
-                var entry = !page.Torn && i < page.Entries.Count ? page.Entries[i] : null;
-                _lines[i].Words.text = entry == null ? "" : _text.Plain(JournalPlan.SentenceId(entry.Observation, entry.Framing));
-                _lines[i].Tick.style.display = entry != null && _desk.IsTicked(entry) ? DisplayStyle.Flex : DisplayStyle.None;
-            }
+            _question.text = _desk.Looked != null ? _text.Get(UiText.JournalWords) : _desk.Page.Torn ? _text.Get("day." + _desk.Page.Day) : "";
+            _page.Show(_desk.Sheet);
         }
     }
 }

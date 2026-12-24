@@ -1,0 +1,25 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Journal.uss" />
+    <!-- One page: a date and three lines. The fourth is only for the last night, under the last evening. -->
+    <ui:VisualElement name="page" class="journal-page">
+        <ui:Label name="note" class="journal-note" />
+        <ui:Label name="date" class="journal-date" />
+        <ui:VisualElement class="journal-line">
+            <ui:VisualElement class="journal-margin"><ui:VisualElement name="tick" class="journal-tick" /></ui:VisualElement>
+            <ui:Label name="words" class="journal-words" />
+        </ui:VisualElement>
+        <ui:VisualElement class="journal-line">
+            <ui:VisualElement class="journal-margin"><ui:VisualElement name="tick" class="journal-tick" /></ui:VisualElement>
+            <ui:Label name="words" class="journal-words" />
+        </ui:VisualElement>
+        <ui:VisualElement class="journal-line">
+            <ui:VisualElement class="journal-margin"><ui:VisualElement name="tick" class="journal-tick" /></ui:VisualElement>
+            <ui:Label name="words" class="journal-words" />
+        </ui:VisualElement>
+        <ui:VisualElement class="journal-line journal-line-last">
+            <ui:VisualElement class="journal-margin"><ui:VisualElement name="tick" class="journal-tick" /></ui:VisualElement>
+            <ui:Label name="words" class="journal-words" />
+        </ui:VisualElement>
+        <ui:Label name="signature" class="journal-signature" />
+    </ui:VisualElement>
+</ui:UXML>

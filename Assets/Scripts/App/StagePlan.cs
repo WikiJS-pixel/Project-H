@@ -17,6 +17,9 @@ namespace Game.App
     /// </summary>
     public static class StagePlan
     {
+        /// <summary>A line or two about somebody Alexei has met: only what he knows from the first meeting.</summary>
+        public static string NoteOf(string person) => "person." + person + ".note";
+
         /// <summary>Everything that can be used here. A spot has one use: a door, or else the first activity on it.</summary>
         public static IReadOnlyList<SpotUse> Uses(GameState state, Next next, GameContent content)
         {

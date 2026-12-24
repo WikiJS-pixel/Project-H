@@ -28,7 +28,7 @@ namespace Game.Check
                             {
                                 Look(desk, state, c, words);
                                 pages++;
-                                ticks += desk.Page.Torn ? 0 : desk.Page.Entries.Count(desk.IsTicked);
+                                ticks += desk.Sheet.Lines.Count(l => l.IsTicked);
                                 if (hands.Next(5) == 0) { desk.Turn(hands.Next(2) * 2 - 1); continue; }
                                 var item = desk.Items[hands.Next(desk.Items.Count)];
                                 if (item.Act == DeskAct.Close) continue;
@@ -71,7 +71,7 @@ namespace Game.Check
                 if (i.Hold != (i.Act == DeskAct.Write || i.Act == DeskAct.Tear || i.Act == DeskAct.Close))
                     Test.Is(false, "what cannot be undone must be held, and nothing else: " + i);
             if (desk.Items.Any(i => i.Act == DeskAct.Look) && desk.Page.Entries.Count >= Rules.MaxEntries) Test.Is(false, "a full page takes no more lines");
-            if (!state.Done.Contains(JournalPlan.TicksShownIn) && desk.Page.Entries.Any(desk.IsTicked)) Test.Is(false, "no ticks before Lidin has shown them");
+            if (!state.Done.Contains(JournalPlan.TicksShownIn) && desk.Sheet.Lines.Any(l => l.IsTicked)) Test.Is(false, "no ticks before Lidin has shown them");
         }
     }
 }

@@ -1,0 +1,61 @@
+.notebook {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(12, 10, 9, 0.6);
+}
+
+.notebook-sheet {
+    width: 1000px;
+    height: 860px;
+    padding: 28px 48px;
+    border-radius: 6px;
+    background-color: rgb(226, 214, 190);
+}
+
+.notebook-tabs {
+    flex-direction: row;
+    margin-bottom: 20px;
+}
+
+.notebook-gap {
+    flex-grow: 1;
+}
+
+.notebook-tab {
+    font-size: 26px;
+    margin-right: 32px;
+    padding: 4px 2px;
+    border-bottom-width: 3px;
+    border-bottom-color: rgba(0, 0, 0, 0);
+    color: rgb(110, 98, 80);
+}
+
+.notebook-tab:hover {
+    color: rgb(42, 36, 30);
+}
+
+.notebook-tab.chosen {
+    border-bottom-color: rgb(158, 42, 34);
+    color: rgb(42, 36, 30);
+}
+
+.notebook-list {
+    flex-grow: 1;
+}
+
+.notebook-name {
+    font-size: 26px;
+    color: rgb(158, 42, 34);
+}
+
+.notebook-note {
+    font-size: 24px;
+    white-space: normal;
+    margin-bottom: 18px;
+    color: rgb(42, 36, 30);
+}

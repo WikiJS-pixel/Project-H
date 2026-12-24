@@ -109,8 +109,54 @@
 }
 
 .journal-page.torn > .journal-date,
-.journal-page.torn > .journal-line {
+.journal-page.torn > .journal-line,
+.journal-page.torn > .journal-note,
+.journal-page.torn > .journal-signature {
     display: none;
+}
+
+/* Lidin wrote the copies out himself, in another ink and on other paper */
+.journal-page.copy {
+    background-color: rgb(214, 214, 206);
+}
+
+.copy .journal-words {
+    color: rgb(74, 48, 88);
+}
+
+.journal-note {
+    font-size: 20px;
+    margin-left: 56px;
+    margin-bottom: 6px;
+    color: rgb(90, 86, 78);
+}
+
+.journal-line-last {
+    min-height: 40px;
+    border-bottom-width: 0;
+}
+
+.journal-line-last > .journal-words {
+    font-size: 25px;
+}
+
+.journal-signature {
+    font-size: 25px;
+    margin-left: 56px;
+    color: rgb(38, 40, 72);
+}
+
+/* Somebody reads one line aloud, and the others step back */
+.read-aloud .journal-words {
+    opacity: 0.35;
+}
+
+.read-aloud .marked > .journal-words {
+    opacity: 1;
+}
+
+.journal-line.marked {
+    background-color: rgba(158, 42, 34, 0.12);
 }
 
 .journal-keys {

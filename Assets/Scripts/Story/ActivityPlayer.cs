@@ -24,6 +24,9 @@ namespace Game.Story
         /// <summary>The state when this activity began. Together with Choices this is a complete save.</summary>
         public GameState StartState { get; private set; }
 
+        /// <summary>What the last #play: said, also while earlier choices were repeated. The picture for the hands is found again by it.</summary>
+        public string LastPlay { get; private set; }
+
         /// <summary>Text IDs of the choices made so far.</summary>
         public IReadOnlyList<string> Choices => _choices;
 
@@ -50,6 +53,7 @@ namespace Game.Story
             var before = new List<Line>();
             StartState = _session.State;
             _choices.Clear();
+            LastPlay = null;
             _ink.ResetState();
             _ink.ChoosePathString(_session.Content.Activities[StartState.Running].Knot);
 
@@ -71,6 +75,7 @@ namespace Game.Story
                 var text = _ink.Continue();
                 var tags = Tags(_ink.currentTags);
                 if (string.IsNullOrWhiteSpace(text) && tags.Count == 0) continue;
+                LastPlay = Get(tags, "play") ?? LastPlay;
                 return new Line(Get(tags, "id"), Get(tags, "by"), Get(tags, "pose"), Get(tags, "sfx"),
                     Get(tags, "show"), Get(tags, "go"), Get(tags, "play"));
             }

@@ -32,6 +32,9 @@ namespace Game.Screens
         public bool IsClosed { get; private set; }
 
         public FilePage Page => _pages[_page];
+        /// <summary>The same page as it looks.</summary>
+        public Sheet Sheet => RecordPlan.SheetOf(Page, _state, _content);
+
         public bool IsToday => Page.Day == _state.Day;
         public IReadOnlyList<DeskItem> Items { get; private set; }
 
@@ -87,8 +90,6 @@ namespace Game.Screens
             Items = List();
             return true;
         }
-
-        public bool IsTicked(FileEntry entry) => JournalPlan.IsTicked(Page, entry, _state, _content);
 
         private IReadOnlyList<DeskItem> List()
         {

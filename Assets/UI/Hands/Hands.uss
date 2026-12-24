@@ -1,0 +1,289 @@
+.hands {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    padding-top: 24px;
+    background-color: rgba(12, 10, 9, 0.72);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.3s;
+}
+
+.hands.open {
+    opacity: 1;
+}
+
+/* Everything on it is placed by hand, in these units. */
+.hands-table {
+    width: 1100px;
+    height: 600px;
+    overflow: hidden;
+    border-radius: 6px;
+}
+
+.hands-keys {
+    font-size: 22px;
+    margin-top: 16px;
+    -unity-text-align: middle-center;
+    color: rgb(226, 214, 190);
+}
+
+.hands-skip {
+    position: absolute;
+    right: 40px;
+    bottom: 32px;
+    font-size: 20px;
+    padding: 10px 18px;
+    border-radius: 4px;
+    color: rgb(196, 182, 154);
+    background-color: rgb(58, 50, 42);
+}
+
+/* While somebody speaks, the hands rest. */
+.resting .hands-keys,
+.resting .hands-skip {
+    visibility: hidden;
+}
+
+.hands-skip:hover {
+    color: rgb(226, 214, 190);
+}
+
+/* ---- The saw. SawScene.cs knows the place and the size of the log. ---- */
+
+.saw-yard {
+    background-color: rgb(104, 98, 90);
+}
+
+.saw-log {
+    position: absolute;
+    left: 380px;
+    top: 90px;
+    width: 340px;
+    height: 340px;
+    overflow: hidden;
+    border-radius: 170px;
+    border-width: 14px;
+    border-color: rgb(66, 54, 44);
+    background-color: rgb(140, 118, 92);
+}
+
+/* What has been sawn is fresh wood */
+.saw-cut {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 312px;
+    height: 0;
+    background-color: rgb(214, 188, 146);
+}
+
+.saw-ring {
+    position: absolute;
+    border-width: 2px;
+    border-color: rgba(90, 70, 50, 0.5);
+}
+
+.saw-ring-1 {
+    left: 36px;
+    top: 36px;
+    width: 240px;
+    height: 240px;
+    border-radius: 120px;
+}
+
+.saw-ring-2 {
+    left: 80px;
+    top: 80px;
+    width: 152px;
+    height: 152px;
+    border-radius: 76px;
+}
+
+.saw-ring-3 {
+    left: 126px;
+    top: 126px;
+    width: 60px;
+    height: 60px;
+    border-radius: 30px;
+}
+
+.saw-leg {
+    position: absolute;
+    top: 250px;
+    width: 30px;
+    height: 380px;
+    background-color: rgb(76, 64, 52);
+}
+
+.saw-leg-left {
+    left: 440px;
+    rotate: 32deg;
+}
+
+.saw-leg-right {
+    left: 630px;
+    rotate: -32deg;
+}
+
+.saw-dust {
+    position: absolute;
+    left: 550px;
+    bottom: -16px;
+    height: 40px;
+    translate: -50% 0;
+    border-radius: 20px;
+    background-color: rgb(214, 188, 146);
+}
+
+.saw-blade {
+    position: absolute;
+    left: 0;
+    top: 66px;
+    width: 860px;
+    height: 24px;
+    background-color: rgb(158, 158, 153);
+}
+
+.saw-teeth {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 24px;
+    height: 12px;
+}
+
+.saw-handle {
+    position: absolute;
+    top: -58px;
+    width: 22px;
+    height: 88px;
+    border-radius: 8px;
+    border-width: 2px;
+    border-color: rgb(60, 46, 34);
+    background-color: rgb(120, 92, 62);
+}
+
+.saw-handle-nicholas {
+    left: 4px;
+}
+
+.saw-handle-alexei {
+    right: 4px;
+}
+
+/* Alexei's turn to pull: his handle is marked */
+.my-turn .saw-handle-alexei {
+    border-color: rgb(158, 42, 34);
+}
+
+.saw-sleeve {
+    position: absolute;
+    top: -48px;
+    width: 420px;
+    height: 54px;
+    border-radius: 24px;
+}
+
+.saw-sleeve-nicholas {
+    right: 830px;
+    background-color: rgb(150, 144, 122);
+}
+
+.saw-sleeve-alexei {
+    left: 830px;
+    background-color: rgb(70, 66, 60);
+}
+
+/* ---- The cards ---- */
+
+.card-table {
+    background-color: rgb(196, 188, 172);
+}
+
+.card {
+    position: absolute;
+    width: 104px;
+    height: 148px;
+    border-radius: 8px;
+    border-width: 2px;
+    border-color: rgb(120, 110, 94);
+    background-color: rgb(244, 238, 224);
+    transition-property: left, top;
+    transition-duration: 0.28s;
+}
+
+.card-marked {
+    border-width: 5px;
+    border-color: rgb(158, 42, 34);
+}
+
+/* It can beat the card on the table */
+.card-can {
+    background-color: rgb(255, 232, 160);
+}
+
+.card-note {
+    position: absolute;
+    font-size: 21px;
+    color: rgb(74, 64, 52);
+}
+
+.card-rule {
+    left: 24px;
+    top: 200px;
+    width: 300px;
+    white-space: normal;
+}
+
+.card-moment {
+    left: 700px;
+    top: 262px;
+    width: 380px;
+    font-size: 25px;
+    white-space: normal;
+    color: rgb(158, 42, 34);
+}
+
+.card-her-tricks {
+    left: 36px;
+    top: 14px;
+}
+
+.card-my-tricks {
+    right: 36px;
+    bottom: 12px;
+}
+
+.card-rank {
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    font-size: 30px;
+    -unity-font-style: bold;
+    color: rgb(42, 36, 30);
+}
+
+.card-rank.card-red {
+    color: rgb(158, 42, 34);
+}
+
+.card-suit {
+    position: absolute;
+    left: 28px;
+    top: 56px;
+    width: 44px;
+    height: 48px;
+}
+
+.card-back {
+    background-color: rgb(96, 74, 70);
+}
+
+.card-back > .card-rank,
+.card-back > .card-suit {
+    display: none;
+}

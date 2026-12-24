@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Notebook.uss" />
+    <!-- People and words, to look up while walking. -->
+    <ui:VisualElement name="notebook" class="notebook">
+        <ui:VisualElement class="notebook-sheet">
+            <ui:VisualElement class="notebook-tabs">
+                <ui:Label name="people" text="#notebook.people" class="notebook-tab" />
+                <ui:Label name="words" text="#notebook.words" class="notebook-tab" />
+                <ui:VisualElement class="notebook-gap" />
+                <ui:Label name="close" text="#notebook.close" class="notebook-tab" />
+            </ui:VisualElement>
+            <ui:ScrollView name="list" class="notebook-list" />
+        </ui:VisualElement>
+        <ui:Label text="#notebook.keys" class="journal-keys" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,48 @@
+.record {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    padding-top: 60px;
+    background-color: rgba(12, 10, 9, 0.8);
+}
+
+.record-table {
+    flex-direction: row;
+    height: 900px;
+}
+
+.record-side {
+    width: 380px;
+    padding: 48px 24px 0 0;
+}
+
+/* As wide as the side, so that the page lies in the middle of the screen */
+.record-page {
+    width: 1210px;
+    padding-right: 380px;
+}
+
+.record-page > .journal-page {
+    height: 900px;
+}
+
+.record-title {
+    font-size: 28px;
+    white-space: normal;
+    color: rgb(226, 214, 190);
+}
+
+.record-day {
+    font-size: 21px;
+    white-space: normal;
+    margin-bottom: 24px;
+    color: rgb(196, 182, 154);
+}
+
+.record-items {
+    border-radius: 4px;
+    background-color: rgb(218, 205, 180);
+}

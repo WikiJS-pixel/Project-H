@@ -31,7 +31,7 @@ namespace Game.EditorTools
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             try
             {
-                Remove("Assets/UI/Talk", "Assets/UI/Evening");   // before the data is linked, or it would keep links to nothing
+                Remove("Assets/UI/Talk", "Assets/UI/Evening", "Assets/UI/Hands/Sugar.uxml");   // before the data is linked, or it would keep links to nothing
                 MakePanel();
                 GreyArt.Import();
                 AssetDatabase.SaveAssets();
@@ -40,7 +40,8 @@ namespace Game.EditorTools
                 AssetDatabase.SaveAssets();
                 GreyPlaces.MakeMissing();
                 MakeScene();
-                Remove("Assets/Scripts/Screens/Menu/WalkHint.cs", "Assets/Scripts/Screens/Talk", "Assets/Scripts/Screens/Evening");
+                Remove("Assets/Scripts/Screens/Menu/WalkHint.cs", "Assets/Scripts/Screens/Talk", "Assets/Scripts/Screens/Evening",
+                    "Assets/Scripts/Screens/Hands/SugarWork.cs", "Assets/Scripts/Screens/Hands/SugarScene.cs");
                 Say("The project is set up. Press Play.", "Проект настроен. Нажмите Play.");
             }
             catch (SetupException e) { Say(e.Message, e.Russian); }

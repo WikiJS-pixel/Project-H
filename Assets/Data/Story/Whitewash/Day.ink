@@ -97,11 +97,10 @@
 Оно всё время прыгает. Не подержите ли другой конец? #id:whitewash_woodpile.0040 #by:nicholas
 * [Подержать бревно. #id:whitewash_woodpile.0050]
     ~ add_trust("Family", 1)
-    Какое-то время между ними ходит только пила, туда и обратно. #id:whitewash_woodpile.0060 #play:saw #sfx:saw
-    Благодарю вас. Вы это уже делали. #id:whitewash_woodpile.0070 #by:nicholas
+    -> sawing ->
 * [Остаться на посту. #id:whitewash_woodpile.0080]
     Конечно. Вы на посту. Простите. #id:whitewash_woodpile.0090 #by:nicholas
-- По ступенькам, задыхаясь, спускается седобородый человек в кителе. Доктор Боткин, врач семьи. Он мог остаться в Тобольске. Он поехал. #id:whitewash_woodpile.0100
+- По ступенькам, задыхаясь, спускается седобородый человек в кителе. Доктор Боткин, врач семьи. Он мог остаться в Тобольске. Он поехал. #id:whitewash_woodpile.0100 #play:end
 ~ observe("whitewash.fresh_air")
 Молодой человек, может быть, вы знаете. Правда ли, что прогулку сократят до получаса? #id:whitewash_woodpile.0110 #by:botkin
 Мальчик болен. Когда он приедет, воздух будет нужен ему больше, чем всем нам. Скажите коменданту. Я писал ему дважды. #id:whitewash_woodpile.0120 #by:botkin
@@ -117,6 +116,23 @@
 - Евгений Сергеевич тревожится за всех нас. А о себе забывает. #id:whitewash_woodpile.0220 #by:nicholas
 Царь возвращается к пиле. У ворот зевает часовой. #id:whitewash_woodpile.0230
 -> END
+= sawing
+Тяните на себя и отпускайте. Обратно я сам. #id:whitewash_woodpile.0250 #by:nicholas #play:saw.1 #sfx:saw
+Какое-то время между ними ходит только пила, туда и обратно. #id:whitewash_woodpile.0060
+Чтобы она шла, нужно одно: не мешать тому, кто напротив. Алексей ловит себя на том, что старается не дёрнуть. #id:whitewash_woodpile.0260
+Вы не давите. Это правильно. Все поначалу давят. #id:whitewash_woodpile.0270 #by:nicholas
+* [Спросить, где он этому научился. #id:whitewash_woodpile.0280]
+    Где вы научились? #id:whitewash_woodpile.0290 #by:alexei_gorin
+    В Тобольске мы напилили дров на две зимы. Больше нам ничего не поручали. #id:whitewash_woodpile.0300 #by:nicholas
+* [Промолчать. #id:whitewash_woodpile.0310]
+    Николай не ждёт ответа. Он смотрит только на бревно, и ему, кажется, хорошо. #id:whitewash_woodpile.0320
+* [Не отпускать ручку. #id:whitewash_woodpile.0330]
+    Алексей держит. Пила стоит. Николай не тянет к себе и ни о чём не спрашивает, просто ждёт. #id:whitewash_woodpile.0340
+    И Алексей отпускает первым. #id:whitewash_woodpile.0350
+- Ещё немного. Дальше пойдёт легче. #id:whitewash_woodpile.0360 #by:nicholas #play:saw.2 #sfx:saw
+Бревно расходится надвое. У обоих рукава в опилках. #id:whitewash_woodpile.0370 #sfx:log
+Благодарю вас. Вы это уже делали. #id:whitewash_woodpile.0070 #by:nicholas
+->->
 
 === whitewash_senka
 ~ set_flag("met_senka")
@@ -124,7 +140,7 @@
 Сенька считает новую должность Алексея самым смешным, что случилось за весь месяц. #id:whitewash_senka.0020
 Он колет рукояткой ножа сахарную голову. #id:whitewash_senka.0030
 На, писарь. Отломи себе. #id:whitewash_senka.0040 #by:senka
-На обёрточной бумаге, в которую был завёрнут сахар, напечатана корона. #id:whitewash_senka.0050 #play:sugar
+На обёрточной бумаге, в которую был завёрнут сахар, напечатана корона. #id:whitewash_senka.0050
 ~ observe("whitewash.senka_sugar")
 Не смотри так. Наверху в кладовой два мешка. #id:whitewash_senka.0060 #by:senka
 У сестры трое ребят, они сахара с Рождества не видели. #id:whitewash_senka.0070 #by:senka
